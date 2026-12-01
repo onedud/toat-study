@@ -1466,14 +1466,11 @@
   .qrow-time{font-size:12.5px;font-weight:900;color:var(--mint-deep);font-variant-numeric:tabular-nums;flex:none;font-family:inherit}
 
   /* ---------- 할일 ---------- */
-  .todo-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 4px}
-  .todo-top .lb{font-size:11px;font-weight:800;color:var(--muted)}
   .todo-toggle{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--muted);padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:#fff}
   .todo-toggle.on{color:var(--mint-deep);border-color:var(--mint-line);background:var(--mint-soft)}
   .todo-toggle .ck{width:15px;height:15px;border-radius:4px;border:1.6px solid #C2D1CB;background:#fff;display:grid;place-items:center;flex:none;font-size:10px;line-height:1;color:#fff;transition:background .15s,border-color .15s}
   .todo-toggle.on .ck{background:var(--mint);border-color:var(--mint)}
   .todo-toggle.on .ck::after{content:'✓';font-weight:900}
-  .chips.todo-subj{margin:14px 0 8px;padding:2px 0 3px}
   /* v51: 아래 큰 박스 대신 헤더 줄 오른쪽의 ＋ 추가 */
   .todo-add-top{
     display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 14px;border-radius:12px;
@@ -1485,6 +1482,13 @@
   .todo-add-card{margin-top:10px;padding:13px 13px 11px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
   .todo-add-card .tac-lb{font-size:10.5px;font-weight:900;letter-spacing:.06em;color:var(--dim);margin-bottom:6px}
   .todo-add-card .tac-subj{flex-wrap:wrap;padding:0;margin-bottom:8px}
+  /* v52: ＋ 추가 카드의 날짜 — 기본은 오늘, 눌러서 다른 날도 고른다 */
+  .todo-add-card .tac-date{
+    display:block;width:100%;min-height:40px;margin:0 0 10px;padding:8px 12px;border-radius:12px;
+    border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:800;color:#243A33;
+    font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em
+  }
+  :root[data-mode="job"] .todo-add-card .tac-date{color:#3A1226}
   .todo-add-card .tac-subj .chip{padding:6px 10px;font-size:11.5px}
   .todo-add-cancel{display:block;width:100%;margin-top:8px;padding:7px;border-radius:11px;background:transparent;border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted)}
   /* v51: 날짜 헤더 + 얇은 구분선으로 나뉘는 리스트 (참고 화면의 '=' 대신 오른쪽 끝에 과목 라벨) */
@@ -1493,6 +1497,8 @@
   .todo-lhead .d{font-size:12.5px;font-weight:900;color:#2C4A42;letter-spacing:-.02em}
   .todo-lhead .d i{font-style:normal;font-weight:700;color:#9AA9A4;font-size:11.5px;margin-left:1px;letter-spacing:0}
   .todo-lhead .n{font-size:10.5px;font-weight:800;color:var(--dim);font-variant-numeric:tabular-nums;flex:none}
+  /* v52: 날짜 헤더 오른쪽 끝 = 그 날의 달성률(완료/전체) */
+  .todo-lhead .pct{font-size:11px;font-weight:900;color:var(--mint-deep);font-variant-numeric:tabular-nums;flex:none;letter-spacing:-.01em}
   .todo-item{
     display:flex;align-items:center;gap:10px;width:100%;padding:13px 2px;margin:0;border:0;
     border-bottom:1px solid #F2F6F4;border-radius:0;background:transparent;
@@ -2673,13 +2679,16 @@
   <main class="page" id="page-todo">
     <div class="page-head todo-head">
       <div>
-        <h1><span class="em" aria-hidden="true">✅</span>할일 <span class="ph-date" id="todoDateLbl">오늘</span></h1>
+        <h1><span class="em" aria-hidden="true">✅</span>할일</h1>
       </div>
       <div class="tools">
+        <button class="todo-toggle" id="todoDoneToggle" type="button" aria-pressed="true"><span class="ck" aria-hidden="true"></span>완료 보기</button>
         <button class="todo-add-top" id="todoAddWide" type="button">＋ 추가</button>
       </div>
     </div>
     <div class="todo-add-card" id="todoAddCard" hidden>
+      <div class="tac-lb">날짜</div>
+      <input type="date" class="tac-date" id="todoAddDate" aria-label="할일 날짜" autocomplete="off">
       <div class="tac-lb">과목</div>
       <div class="chips tac-subj" id="todoAddSubj" role="group" aria-label="할일 과목 선택"></div>
       <div class="todo-add-row">
@@ -2687,11 +2696,6 @@
         <button class="btn primary small" id="todoAddOk" type="button">추가</button>
       </div>
       <button class="todo-add-cancel" id="todoAddCancel" type="button">취소</button>
-    </div>
-    <div class="chips stat-subj todo-subj" id="todoSubjects" role="group" aria-label="과목 필터"></div>
-    <div class="todo-top">
-      <span class="lb" id="todoCount">0 / 0 완료</span>
-      <button class="todo-toggle" id="todoDoneToggle" aria-pressed="true"><span class="ck" aria-hidden="true"></span>완료 보기</button>
     </div>
     <div id="todoGroups"></div>
   </main>
@@ -2819,10 +2823,13 @@
           <div class="sub" id="jobTodoSub">자소서 · 포폴 · 인적성 · 면접 준비</div>
         </div>
         <div class="tools">
+          <button class="todo-toggle" id="jobTodoDoneToggle" type="button" aria-pressed="true"><span class="ck" aria-hidden="true"></span>완료 보기</button>
           <button class="todo-add-top" id="jobTodoAddWide" type="button">＋ 추가</button>
         </div>
       </div>
       <div class="todo-add-card" id="jobTodoAddCard" hidden>
+        <div class="tac-lb">날짜</div>
+        <input type="date" class="tac-date" id="jobTodoAddDate" aria-label="취업 할일 날짜" autocomplete="off">
         <div class="tac-lb">회사 (선택)</div>
         <div class="chips tac-subj" id="jobTodoCompanies" role="group" aria-label="회사 선택"></div>
         <div class="todo-add-row">
@@ -2830,11 +2837,6 @@
           <button class="btn primary small" id="jobTodoAddOk" type="button">추가</button>
         </div>
         <button class="todo-add-cancel" id="jobTodoAddCancel" type="button">취소</button>
-      </div>
-      <div class="chips stat-subj" id="jobTodoFilters" role="group" aria-label="회사 필터"></div>
-      <div class="todo-top">
-        <span class="lb" id="jobTodoCount">0 / 0 완료</span>
-        <button class="todo-toggle" id="jobTodoDoneToggle" aria-pressed="true"><span class="ck" aria-hidden="true"></span>완료 보기</button>
       </div>
       <div id="jobTodoGroups"></div>
     </main>
@@ -3834,6 +3836,104 @@
   } catch (e) { store = memFallback; storageWorks = false; }
 
   /* =========================================================
+     💾 로컬 저장 — localStorage(약 5MB) + IndexedDB 보조 (v52)
+     ---------------------------------------------------------
+     사진(base64)이 쌓이면 localStorage가 QuotaExceededError로 막혀
+     일기가 저장되지 않는다. 그래서
+       · 저장할 때마다 전체 상태를 IndexedDB(tody_db)에도 남기고,
+       · localStorage에도 넘치면 사진을 덜어낸 가벼운 사본을 남긴다.
+       · 시작할 때 localStorage를 동기로 먼저 그리고,
+         localStorage가 비었거나 가벼운 사본일 때만 IndexedDB 사본을 합친다.
+     ========================================================= */
+  const IDB_NAME = 'tody_db', IDB_STORE = 'kv', IDB_STATE_KEY = 'state';
+  const LS_TS_KEY = 'studyTracker.v52.ts';
+  const LS_SLIM_KEY = 'studyTracker.v52.slim';
+  const LS_DIRTY_KEY = 'studyTracker.v52.dirty';
+  const QUOTA_MSG = '저장 공간이 가득 찼어요. 사진이 많은 기록을 정리하거나 백업한 뒤 다시 시도해 주세요.';
+  const idb = (function () {
+    let dbp = null;
+    function open() {
+      if (dbp) return dbp;
+      dbp = new Promise(function (res, rej) {
+        let req;
+        try { req = indexedDB.open(IDB_NAME, 1); } catch (e) { rej(e); return; }
+        req.onupgradeneeded = function () {
+          const db = req.result;
+          if (db && db.objectStoreNames && !db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function () { res(req.result); };
+        req.onerror = function () { dbp = null; rej(req.error || new Error('indexeddb')); };
+        req.onblocked = function () { dbp = null; rej(new Error('indexeddb-blocked')); };
+      });
+      return dbp;
+    }
+    function put(key, val) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          let tx;
+          try { tx = db.transaction(IDB_STORE, 'readwrite'); } catch (e) { rej(e); return; }
+          tx.objectStore(IDB_STORE).put(val, key);
+          tx.oncomplete = function () { res(true); };
+          tx.onerror = function () { rej(tx.error || new Error('indexeddb')); };
+          tx.onabort = function () { rej(tx.error || new Error('indexeddb')); };
+        });
+      });
+    }
+    function get(key) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          let tx;
+          try { tx = db.transaction(IDB_STORE, 'readonly'); } catch (e) { rej(e); return; }
+          const rq = tx.objectStore(IDB_STORE).get(key);
+          rq.onsuccess = function () { res(rq.result || null); };
+          rq.onerror = function () { rej(rq.error || new Error('indexeddb')); };
+        });
+      });
+    }
+    return { open: open, put: put, get: get };
+  })();
+
+  /* 사진(base64)만 덜어낸 사본 — localStorage 5MB를 넘지 않게 */
+  function slimCopy(v) {
+    if (typeof v === 'string') return (v.length > 512 && v.slice(0, 5) === 'data:') ? '' : v;
+    if (!v || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(slimCopy);
+    const out = {};
+    Object.keys(v).forEach(function (k) { out[k] = slimCopy(v[k]); });
+    return out;
+  }
+  function isQuotaError(err) {
+    return !!err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014 || /quota/i.test(String(err.message || err)));
+  }
+  let lsSlim = false;
+  try { lsSlim = store.getItem(LS_SLIM_KEY) === '1'; } catch (e) { lsSlim = false; }
+  /* localStorage에 저장: 넘치면 사진을 덜어낸 사본으로 다시 시도한다 */
+  function persistLocal(json) {
+    if (!lsSlim || json.length < 3000000) {
+      try {
+        store.setItem(KEY, json);
+        lsSlim = false;
+        try { store.removeItem(LS_SLIM_KEY); } catch (e0) {}
+        try { store.removeItem(LS_DIRTY_KEY); } catch (e1) {}
+        return true;
+      } catch (err) { lsSlim = true; }
+    }
+    try {
+      store.setItem(KEY, JSON.stringify(slimCopy(JSON.parse(json))));
+      try { store.setItem(LS_SLIM_KEY, '1'); } catch (e1) {}
+      try { store.removeItem(LS_DIRTY_KEY); } catch (e2) {}
+      return true;
+    } catch (e2) { return false; }
+  }
+  /* 전체 상태를 IndexedDB에도 남긴다 — 실패하면 조용히 넘긴다 */
+  function idbSave(stamp) {
+    let p;
+    try { p = idb.put(IDB_STATE_KEY, { savedAt: stamp, state: state }); } catch (e) { p = Promise.reject(e); }
+    if (p && p.catch) p.catch(function () {});
+    return p;
+  }
+
+  /* =========================================================
      상태 · 마이그레이션
      ========================================================= */
   function freshCert(name, examDate, subjectNames, keepIds) {
@@ -3906,7 +4006,7 @@
     });
     if (Array.isArray(j.todos)) j.todos.forEach((t) => {
       if (!t || typeof t !== 'object' || !String(t.text || '').trim()) return;
-      out.todos.push({ id: String(t.id || ('jt' + uid())), text: String(t.text).slice(0, 120), done: !!t.done, company: String(t.company || '').slice(0, 30) });
+      out.todos.push({ id: String(t.id || ('jt' + uid())), text: String(t.text).slice(0, 120), done: !!t.done, company: String(t.company || '').slice(0, 30), date: isKey(t.date) ? t.date : '' });
     });
     if (Array.isArray(j.analyses)) j.analyses.forEach((a) => {
       if (!a || typeof a !== 'object' || !String(a.company || '').trim()) return;
@@ -4373,17 +4473,55 @@
   const petStore = () => state.pet;
   const photoStore = () => state.photos;
 
+  /* 시작할 때 — localStorage가 비었거나 사진을 던 가벼운 사본일 때만 IndexedDB 사본을 합친다.
+     (localStorage에 온전한 상태가 있으면 그게 최신이다) */
+  function idbBoot() {
+    let raw = null, slim = false, dirty = null;
+    try { raw = store.getItem(KEY); } catch (e) { raw = null; }
+    try { slim = store.getItem(LS_SLIM_KEY) === '1'; } catch (e) { slim = false; }
+    try { dirty = store.getItem(LS_DIRTY_KEY); } catch (e) { dirty = null; }
+    if (raw && !slim && !dirty) return Promise.resolve(false);
+    return idb.get(IDB_STATE_KEY).then(function (rec) {
+      if (!rec || !rec.state) return false;
+      /* localStorage에 못 담은 저장이 있었으면 그보다 새 IndexedDB 사본일 때만 합친다 */
+      if (dirty && rec.savedAt && Number(dirty) > rec.savedAt) return false;
+      let next = null;
+      try { next = stateFrom(rec.state); } catch (e) { next = null; }
+      if (!next || !next.certs || !next.certs.length) return false;
+      Object.keys(state).forEach(function (k) { delete state[k]; });
+      Object.assign(state, next);
+      return true;
+    }).catch(function () { return false; });
+  }
+  /* IndexedDB가 응답하지 않아도 앱과 동기화는 멈추지 않는다 */
+  function idbBootSafe() {
+    return Promise.race([idbBoot(), new Promise(function (res) { setTimeout(function () { res(false); }, 2500); })])
+      .catch(function () { return false; });
+  }
+
   let saveTimer = null;
   function saveNow() {
+    let json = null;
+    try { json = JSON.stringify(state); } catch (e) { json = null; }
+    const stamp = Date.now();
+    /* 1) localStorage — 넘치면 사진을 덜어낸 사본으로 (경고로 막지 않는다) */
+    let lsOk = false;
+    if (json) lsOk = persistLocal(json);
+    /* localStorage에 하나도 못 쓴 경우: 다음 시작에서 IndexedDB가 이김 */
     try {
-      store.setItem(KEY, JSON.stringify(state));
-      cloudTouch();
-      return true;
-    } catch (err) {
-      const quota = err && (err.name === 'QuotaExceededError' || /quota/i.test(String(err.message || err)));
-      toast(quota ? '저장 공간이 가득 찼어요. 사진이 많은 기록을 정리하거나 백업한 뒤 다시 시도해 주세요.' : '저장에 실패했어요. 브라우저 설정을 확인해 주세요.', 5000);
-      return false;
-    }
+      if (lsOk) store.setItem(LS_TS_KEY, String(stamp));
+      else store.setItem(LS_DIRTY_KEY, String(stamp));
+    } catch (e) {}
+    /* 2) IndexedDB — 성공·실패와 상관없이 언제나 전체 상태(사진 포함)를 남긴다 */
+    let idbP;
+    try { idbP = idb.put(IDB_STATE_KEY, { savedAt: stamp, state: state }); } catch (e) { idbP = Promise.reject(e); }
+    if (idbP && idbP.catch) idbP.catch(function () {
+      /* localStorage·IndexedDB 둘 다 실패한 극단적 경우에만 알린다 */
+      if (!lsOk) toast(QUOTA_MSG, 5000);
+    });
+    /* 3) localStorage가 막혀도 클라우드 동기화는 계속 */
+    try { cloudTouch(); } catch (e) {}
+    return lsOk || !!idbP;
   }
   function save(immediate) {
     if (immediate) { clearTimeout(saveTimer); saveTimer = null; return saveNow(); }
@@ -4926,7 +5064,12 @@
     cloud.meta.updatedAt = (raw && typeof raw.updatedAt === 'string') ? raw.updatedAt : new Date(atMs || Date.now()).toISOString();
     cloudMetaSave();
     cloud.applying = false;
-    try { store.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    try {
+      const json = JSON.stringify(state);
+      const ok = persistLocal(json);
+      try { store.setItem(ok ? LS_TS_KEY : LS_DIRTY_KEY, String(Date.now())); } catch (e1) {}
+    } catch (e) {}
+    idbSave(Date.now());
     closeFocusIfGone();
     renderAll();
     if ($('mypage') && $('mypage').classList.contains('open')) renderMypage();
@@ -7806,7 +7949,6 @@
     });
   }
   showDoneLoad();
-  let todoSubject = 'all';   /* 'all' | 'none' | 과목 id — 타이머 통계와 같은 칩 필터 */
   let todoAddOpen = false;
   let todoAddSid = '';
 
@@ -7826,40 +7968,69 @@
         '<button class="todo-del" ' + delAttr.del + '="' + esc(t.id) + '" aria-label="' + esc(t.text) + ' 삭제">×</button>' +
       '</div>').join('');
   }
-  function todoListHTML(headLeft, list, tagOf, delAttr, emptyMsg) {
-    return '<div class="todo-list">' +
-      '<div class="todo-lhead"><span class="d">' + headLeft + '</span></div>' +
+  /* v52: 날짜별 묶음 공용 — job도 같은 머리 줄·줄 모양을 쓴다 */
+  /* v52: 저장된 모든 날짜의 할일을 최신 날짜순(내림차순) 묶음으로 보여준다.
+     예전 날짜에 적어둔 할일도 그대로 복구돼 보인다. */
+  function todoDatesDesc() {
+    const t = (cert() && cert().todos) || {};
+    return Object.keys(t).filter((k) => (t[k] || []).length)
+      .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+  }
+  function todoPctOf(items) {
+    const n = items.length;
+    const d = items.reduce((s, t) => s + (t && t.done ? 1 : 0), 0);
+    return n ? Math.round(d / n * 100) : 0;
+  }
+  /* 완료한 일은 뒤로 — 같은 상태 안에서는 적은 순서 그대로 */
+  function todoSort(list) {
+    return list.map((t, i) => ({ t: t, i: i }))
+      .sort((a, b) => ((a.t.done ? 1 : 0) - (b.t.done ? 1 : 0)) || (a.i - b.i))
+      .map((x) => x.t);
+  }
+  /* 완료 보기 짐: 미완료만 */
+  function todoVisible(list) {
+    return todoSort(showDone ? list : list.filter((t) => !t.done));
+  }
+  function todoFind(id) {
+    const t = (cert() && cert().todos) || {};
+    const ks = Object.keys(t);
+    for (let i = 0; i < ks.length; i++) {
+      const hit = (t[ks[i]] || []).find((x) => x.id === id);
+      if (hit) return { t: hit, k: ks[i] };
+    }
+    return null;
+  }
+  /* 날짜 헤더 안쪽: 왼쪽 날짜 · 오른쪽 그 날의 달성률 */
+  function todoDayHeadInner(k) {
+    const d = fromKey(k);
+    return '<span class="d">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 <i>(' + WEEKDAY[d.getDay()] + ')</i></span>' +
+      '<span class="pct">' + todoPctOf((cert().todos || {})[k] || []) + '% 달성</span>';
+  }
+  /* 한 날짜(=한 묶음)의 머리 줄 + 줄 목록. headInner가 비면 안내 문구만 */
+  function todoGroupHTML(headInner, list, tagOf, delAttr, emptyMsg, dateKey) {
+    return '<div class="todo-list"' + (dateKey ? ' data-tdate="' + esc(dateKey) + '"' : '') + '>' +
+      (headInner ? '<div class="todo-lhead">' + headInner + '</div>' : '') +
       (list.length ? todoRowsHTML(list, tagOf, delAttr) : '<div class="todo-empty">' + emptyMsg + '</div>') +
     '</div>';
   }
 
   function renderTodo() {
     const c = cert();
-    /* v51: 제목 옆 📅 를 없애 오늘 할일만 본다 — 다른 탭을 다녀와도 늘 오늘 */
+    /* v52: 날짜를 고르지 않으면 오늘 — ＋ 추가 카드의 기본값도 오늘 */
     todoDate = todayKey();
-    $('todoDateLbl').textContent = '오늘';
-    const items = c.todos[todoDate] || [];
-    const done = items.filter((t) => t.done).length;
-    $('todoCount').textContent = done + ' / ' + items.length + ' 완료';
     paintShowDone();
-    renderTodoSubjects();
-
-    /* 과목 칩은 거르는 역할만 — 목록은 한 줄짜리 리스트 */
-    const keep = (t) => {
-      if (todoSubject === 'all') return true;
-      if (todoSubject === 'none') return !todoItemSubjectId(t);
-      return todoItemSubjectId(t) === todoSubject;
-    };
-    const picked = items.filter(keep);
-    const list = picked.filter((t) => showDone || !t.done)
-      .map((t, i) => ({ t: t, i: i }))
-      .sort((a, b) => ((a.t.done ? 1 : 0) - (b.t.done ? 1 : 0)) || (a.i - b.i))
-      .map((x) => x.t);
-    const d = fromKey(todoDate);
-    const headLeft = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 <i>(' + WEEKDAY[d.getDay()] + ')</i>';
-    const emptyMsg = picked.length ? '완료한 항목만 있어요 · ‘완료 보기’를 켜보세요'
-      : (items.length && todoSubject !== 'all' ? '이 과목에 적은 할일이 없어요' : '아직 할일이 없어요 · 위 ＋ 추가로 적어보세요');
-    $('todoGroups').innerHTML = todoListHTML(headLeft, list, todoSubjectLabel, { item: 'data-titem', del: 'data-tdel' }, emptyMsg);
+    const keys = todoDatesDesc();
+    const blocks = [];
+    keys.forEach((k) => {
+      const items = c.todos[k] || [];
+      const list = todoVisible(items);
+      /* 완료 보기가 꺼져 있고 미완료가 0개면 그 날짜는 감춘다 */
+      if (!list.length) return;
+      blocks.push(todoGroupHTML(todoDayHeadInner(k), list, todoSubjectLabel, { item: 'data-titem', del: 'data-tdel' }, '', k));
+    });
+    $('todoGroups').innerHTML = blocks.length ? blocks.join('')
+      : '<div class="todo-empty">' + (keys.length ? '완료한 항목만 있어요 · ‘완료 보기’를 켜보세요'
+          : '아직 할일이 없어요 · 위 ＋ 추가로 적어보세요') + '</div>';
     $('todoAddWide').hidden = todoAddOpen;
     $('todoAddCard').hidden = !todoAddOpen;
   }
@@ -7868,15 +8039,6 @@
   function todoItemSubjectId(t) {
     if (!t || !t.subjectId) return '';
     return cert().subjects.some((s) => s.id === t.subjectId) ? t.subjectId : '';
-  }
-
-  function renderTodoSubjects() {
-    const c = cert();
-    if (todoSubject !== 'all' && todoSubject !== 'none' && !c.subjects.some((s) => s.id === todoSubject)) todoSubject = 'all';
-    const items = [{ id: 'all', name: '전체', icon: '📋' }].concat(c.subjects.map((s, i) => ({ id: s.id, name: s.name || '(이름 없음)', icon: subjectIconOf(s, i) })));
-    $('todoSubjects').innerHTML = items.map((x) =>
-      '<button type="button" class="chip' + (x.id === todoSubject ? ' on' : '') + '" data-todosubj="' + esc(x.id) + '" aria-pressed="' + (x.id === todoSubject ? 'true' : 'false') + '">' +
-      '<span aria-hidden="true">' + esc(x.icon) + '</span>' + esc(x.name) + '</button>').join('');
   }
 
   function renderTodoAddSubjects() {
@@ -7888,8 +8050,9 @@
   }
 
   function openTodoAdd() {
-    todoAddSid = (todoSubject === 'all' || todoSubject === 'none') ? '' : todoSubject;
+    todoAddSid = '';
     todoAddOpen = true;
+    if ($('todoAddDate')) $('todoAddDate').value = todayKey();
     renderTodoAddSubjects();
     $('todoAddWide').hidden = true;
     $('todoAddCard').hidden = false;
@@ -7905,22 +8068,26 @@
     const text = ($('todoNewText').value || '').trim();
     if (!text) { toast('할일을 적어주세요'); $('todoNewText').focus(); return; }
     const c = cert();
-    if (!c.todos[todoDate]) c.todos[todoDate] = [];
-    c.todos[todoDate].push({ id: 't' + uid(), text: text.slice(0, 120), done: false, subjectId: todoAddSid || '', cat: '' });
+    /* v52: 카드에서 고른 날짜(기본 오늘)에 적는다 */
+    const picked = $('todoAddDate') ? $('todoAddDate').value : '';
+    const k = isKey(picked) ? picked : todayKey();
+    if (!c.todos[k]) c.todos[k] = [];
+    c.todos[k].push({ id: 't' + uid(), text: text.slice(0, 120), done: false, subjectId: todoAddSid || '', cat: '' });
     save(true);
     $('todoNewText').value = '';
     renderTodo();
-    toast(todoAddSid ? '“' + subjectName(todoAddSid) + '” 할일을 추가했어요' : '할일을 추가했어요');
+    const md = fromKey(k);
+    toast(todoAddSid ? '“' + subjectName(todoAddSid) + '” 할일을 추가했어요'
+      : (k === todayKey() ? '할일을 추가했어요' : (md.getMonth() + 1) + '월 ' + md.getDate() + '일 할일로 추가했어요'));
+    /* 다른 날짜에 적었으면 그 날짜 묶음이 보이도록 스크롤 */
+    if (k !== todayKey()) {
+      const g = $('todoGroups').querySelector('[data-tdate="' + k + '"]');
+      if (g && g.scrollIntoView) { try { g.scrollIntoView({ block: 'center' }); } catch (e) {} }
+    }
     try { $('todoNewText').focus(); } catch (e) {}
   }
 
   $('todoDoneToggle').addEventListener('click', () => { showDone = !showDone; showDoneSave(); renderTodo(); renderJobTodos(); });
-  $('todoSubjects').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-todosubj]');
-    if (!b) return;
-    todoSubject = b.dataset.todosubj;
-    renderTodo();
-  });
   $('todoAddWide').addEventListener('click', openTodoAdd);
   $('todoAddCancel').addEventListener('click', closeTodoAdd);
   $('todoAddOk').addEventListener('click', commitTodo);
@@ -7934,18 +8101,20 @@
   $('todoGroups').addEventListener('click', (e) => {
     const del = e.target.closest('[data-tdel]');
     if (del) {
+      const hit = todoFind(del.dataset.tdel);
+      if (!hit) return;
       const c = cert();
-      c.todos[todoDate] = (c.todos[todoDate] || []).filter((t) => t.id !== del.dataset.tdel);
-      if (!c.todos[todoDate].length) delete c.todos[todoDate];
+      c.todos[hit.k] = (c.todos[hit.k] || []).filter((t) => t.id !== hit.t.id);
+      if (!c.todos[hit.k].length) delete c.todos[hit.k];
       save(true);
       renderTodo();
       return;
     }
     const item = e.target.closest('[data-titem]');
     if (!item) return;
-    const t = (cert().todos[todoDate] || []).find((x) => x.id === item.dataset.titem);
-    if (!t) return;
-    t.done = !t.done;
+    const hit = todoFind(item.dataset.titem);
+    if (!hit) return;
+    hit.t.done = !hit.t.done;
     save(true);
     renderTodo();
   });
@@ -7954,9 +8123,9 @@
     const item = e.target.closest('[data-titem]');
     if (!item || e.target.closest('input,button')) return;
     e.preventDefault();
-    const t = (cert().todos[todoDate] || []).find((x) => x.id === item.dataset.titem);
-    if (!t) return;
-    t.done = !t.done;
+    const hit = todoFind(item.dataset.titem);
+    if (!hit) return;
+    hit.t.done = !hit.t.done;
     save(true);
     renderTodo();
   });
@@ -9752,35 +9921,47 @@
   });
 
   /* ---- 취업 할일 ---- */
-  let jobTodoFilter = 'all', jobTodoAddOpen = false, jobTodoCompany = '';
+  /* v52: 취업 할일도 날짜별 묶음 — ＋ 추가에서 고른 날짜(기본 오늘)에 적는다.
+     v52 이전에 적은 날짜 없는 할일은 맨 아래 ‘날짜 없음’ 묶음으로 남긴다. */
+  let jobTodoAddOpen = false, jobTodoCompany = '';
   const jobCompanies = () => {
     const set = [];
     state.job.todos.forEach((t) => { if (t.company && set.indexOf(t.company) < 0) set.push(t.company); });
     return set;
   };
+  const jobTodoDay = (t) => (t && isKey(t.date) ? t.date : '');
   function renderJobTodos() {
-    const comps = jobCompanies();
-    if (jobTodoFilter !== 'all' && comps.indexOf(jobTodoFilter) < 0) jobTodoFilter = 'all';
-    const items = [{ id: 'all', name: '전체', icon: '📋' }].concat(comps.map((c) => ({ id: c, name: c, icon: '🏢' })));
-    $('jobTodoFilters').innerHTML = items.map((x) =>
-      '<button type="button" class="chip' + (x.id === jobTodoFilter ? ' on' : '') + '" data-jtf="' + esc(x.id) + '" aria-pressed="' + (x.id === jobTodoFilter) + '">' +
-      '<span aria-hidden="true">' + x.icon + '</span>' + esc(x.name) + '</button>').join('');
-    const all = state.job.todos.slice().sort((a, b) => ((a.done - b.done) || a.id.localeCompare(b.id)));
-    const picked = jobTodoFilter === 'all' ? all : all.filter((t) => t.company === jobTodoFilter);
-    const shown = showDone ? picked : picked.filter((t) => !t.done);
-    $('jobTodoCount').textContent = picked.filter((t) => t.done).length + ' / ' + picked.length + ' 완료';
     paintShowDone();
-    /* v51: 회사별 묶음 대신 한 줄짜리 리스트 — 오른쪽 끝에 회사(공고) 라벨 */
-    const head = jobTodoFilter === 'all' ? '전체 할일' : jobTodoFilter;
-    const emptyMsg = picked.length ? '완료한 항목만 있어요 · ‘완료 보기’를 켜보세요' : '아직 취업 할일이 없어요 · 위 ＋ 추가로 적어보세요';
-    $('jobTodoGroups').innerHTML = todoListHTML(head, shown, (t) => t.company || '공통', { item: 'data-jtitem', del: 'data-jtdel' }, emptyMsg);
+    const comps = jobCompanies();
+    const dated = {}, undated = [];
+    state.job.todos.forEach((t) => {
+      const k = jobTodoDay(t);
+      if (k) (dated[k] = dated[k] || []).push(t); else undated.push(t);
+    });
+    const tagOf = (t) => t.company || '공통';
+    const delAttr = { item: 'data-jtitem', del: 'data-jtdel' };
+    const blocks = [];
+    Object.keys(dated).sort((a, b) => (a < b ? 1 : a > b ? -1 : 0)).forEach((k) => {
+      const items = dated[k];
+      const list = todoVisible(items);
+      /* 완료 보기가 꺼져 있고 미완료가 0개면 그 날짜는 감춘다 */
+      if (!list.length) return;
+      const d = fromKey(k);
+      const head = '<span class="d">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 <i>(' + WEEKDAY[d.getDay()] + ')</i></span>' +
+        '<span class="pct">' + todoPctOf(items) + '% 달성</span>';
+      blocks.push(todoGroupHTML(head, list, tagOf, delAttr, '', k));
+    });
+    const und = todoVisible(undated);
+    if (und.length) blocks.push(todoGroupHTML('<span class="d">날짜 없음</span>', und, tagOf, delAttr, '', ''));
+    $('jobTodoGroups').innerHTML = blocks.length ? blocks.join('')
+      : '<div class="todo-empty">' + (state.job.todos.length ? '완료한 항목만 있어요 · ‘완료 보기’를 켜보세요'
+          : '아직 취업 할일이 없어요 · 위 ＋ 추가로 적어보세요') + '</div>';
     $('jobTodoAddWide').hidden = jobTodoAddOpen;
     $('jobTodoAddCard').hidden = !jobTodoAddOpen;
     $('jobTodoCompanies').innerHTML = [''].concat(comps).map((c) =>
       '<button type="button" class="chip' + (c === jobTodoCompany ? ' on' : '') + '" data-jtc="' + esc(c) + '">' + (c ? '🏢 ' + esc(c) : '📌 공통') + '</button>').join('');
   }
   $('jobTodoDoneToggle').addEventListener('click', () => { showDone = !showDone; showDoneSave(); renderTodo(); renderJobTodos(); });
-  $('jobTodoFilters').addEventListener('click', (e) => { const b = e.target.closest('[data-jtf]'); if (!b) return; jobTodoFilter = b.dataset.jtf; renderJobTodos(); });
   $('jobTodoCompanies').addEventListener('click', (e) => { const b = e.target.closest('[data-jtc]'); if (!b) return; jobTodoCompany = b.dataset.jtc; renderJobTodos(); });
   $('jobTodoGroups').addEventListener('click', (e) => {
     const del = e.target.closest('[data-jtdel]');
@@ -9793,6 +9974,8 @@
   });
   $('jobTodoAddWide').addEventListener('click', () => {
     jobTodoAddOpen = true;
+    jobTodoCompany = '';
+    if ($('jobTodoAddDate')) $('jobTodoAddDate').value = todayKey();
     renderJobTodos();
     setTimeout(() => { try { $('jobTodoNewText').focus(); } catch (e) {} }, 60);
   });
@@ -9805,7 +9988,9 @@
   $('jobTodoAddOk').addEventListener('click', () => {
     const text = ($('jobTodoNewText').value || '').trim();
     if (!text) { toast('할일을 적어주세요'); return; }
-    state.job.todos.push({ id: 'jt' + uid(), text: text.slice(0, 120), done: false, company: jobTodoCompany || '' });
+    const picked = $('jobTodoAddDate') ? $('jobTodoAddDate').value : '';
+    const k = isKey(picked) ? picked : todayKey();
+    state.job.todos.push({ id: 'jt' + uid(), text: text.slice(0, 120), done: false, company: jobTodoCompany || '', date: k });
     jobTodoCompany = '';
     jobTodoAddOpen = false;
     $('jobTodoNewText').value = '';
@@ -11253,7 +11438,12 @@
   renderAll();
   rareArmed = true;   /* 첫 화면에서 이미 해금된 레어펫은 조용히 표시만 */
   if (focus) openFocusScreen();
-  cloudBoot();
+  /* localStorage를 먼저 그린 뒤, IndexedDB에 더 완전한 사본이 있으면 합쳐 다시 그린다.
+     사진이 많아 localStorage가 막힌 기기에서도 일기·사진이 살아나게. */
+  idbBootSafe().then(function (merged) {
+    if (merged) { try { applyMode(); renderAll(); save(true); } catch (e) {} }
+    cloudBoot();
+  });
 
   // 테스트·디버그용
   window.__tody = {
@@ -11285,7 +11475,17 @@
     }),
     archiveShot: takeArchiveShot,
     months: () => archiveMonths(),
-    todo: () => ({ date: todoDate, subject: todoSubject, addOpen: todoAddOpen }),
+    todo: () => ({ date: todoDate, addOpen: todoAddOpen, dates: todoDatesDesc(),
+      jobDates: state.job.todos.map((t) => jobTodoDay(t)), pct: (k) => todoPctOf(((cert().todos || {})[k]) || []) }),
+    /* v52: localStorage + IndexedDB 보조 저장 */
+    storage: {
+      idb: () => idb.get(IDB_STATE_KEY).then((r) => ({ savedAt: r && r.savedAt, has: !!(r && r.state),
+        size: r && r.state ? JSON.stringify(r.state).length : 0 })),
+      slimFlag: () => { try { return store.getItem(LS_SLIM_KEY); } catch (e) { return null; } },
+      dirty: () => { try { return store.getItem(LS_DIRTY_KEY); } catch (e) { return null; } },
+      ts: () => { try { return store.getItem(LS_TS_KEY); } catch (e) { return null; } },
+      slim: (o) => slimCopy(o), quota: isQuotaError, save: saveNow
+    },
     rareState: rareState, rareOf: rareOf, studyTotalMinutes: studyTotalMinutes, checkRareUnlocks: checkRareUnlocks,
     armRare: () => { rareArmed = true; },
     cloud: cloud, cloudSync: cloudSync, cloudPush: cloudPushNow, cloudOpen: cloudOpen,
