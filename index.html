@@ -491,12 +491,24 @@
   }
   .arc-sum:empty{display:none}
   .arc-sum .as-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .arc-sum-right{display:inline-flex;align-items:center;gap:6px;flex:none}
+  /* v51: 아카이브 📷 — 보고 있는 그 달(지난 달 포함)의 인증샷 */
+  .arc-shot{
+    width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:11px;
+    border:1px solid var(--line);background:#fff;font-size:14px;line-height:1;box-shadow:var(--shadow)
+  }
+  .arc-shot:active{transform:scale(.94)}
+  .arc-shot.busy{opacity:.6}
+  /* 아카이브 상단 달력 — 홈과 같은 무테 달력 */
+  .arc-cal{margin-top:12px;padding:14px 12px 11px;border-radius:18px}
+  .arc-cal .cal-dow{padding:0 1px 4px}
+  .arc-cal .cal-grid{gap:5px}
   /* 홈 카드와 같은 민트 알약 — 기록이 0일이어도 항상 보인다 */
   .arc-streak{
     display:inline-flex;align-items:center;gap:2px;flex:none;font-size:10.5px;font-weight:800;color:var(--mint-deep);
     background:var(--mint-soft);border-radius:999px;padding:4px 8px;white-space:nowrap;letter-spacing:-.01em
   }
-  .arc-feed{display:flex;flex-direction:column;margin-top:8px;border-top:1px solid var(--line)}
+  .arc-feed{display:flex;flex-direction:column;margin-top:16px;border-top:1px solid var(--line)}
   .arc-row{
     display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #F2F6F4;
     padding:14px 2px 15px;cursor:pointer;transition:background .15s;border-radius:0;-webkit-tap-highlight-color:transparent
@@ -1462,26 +1474,47 @@
   .todo-toggle.on .ck{background:var(--mint);border-color:var(--mint)}
   .todo-toggle.on .ck::after{content:'✓';font-weight:900}
   .chips.todo-subj{margin:14px 0 8px;padding:2px 0 3px}
-  .todo-add-wrap{margin-top:12px}
-  .todo-add-wide{width:100%;padding:12px;border-radius:14px;border:1px dashed var(--mint-line);background:var(--mint-soft);color:var(--mint-deep);font-size:13.5px;font-weight:900}
-  .todo-add-wide:active{transform:scale(.99)}
-  .todo-add-card{margin-top:8px;padding:12px 12px 10px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+  /* v51: 아래 큰 박스 대신 헤더 줄 오른쪽의 ＋ 추가 */
+  .todo-add-top{
+    display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 14px;border-radius:12px;
+    border:1px solid var(--mint-line);background:var(--mint-soft);color:var(--mint-deep);
+    font-size:12.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap
+  }
+  .todo-add-top:active{transform:scale(.97)}
+  .todo-add-top[hidden]{display:none}
+  .todo-add-card{margin-top:10px;padding:13px 13px 11px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
   .todo-add-card .tac-lb{font-size:10.5px;font-weight:900;letter-spacing:.06em;color:var(--dim);margin-bottom:6px}
   .todo-add-card .tac-subj{flex-wrap:wrap;padding:0;margin-bottom:8px}
   .todo-add-card .tac-subj .chip{padding:6px 10px;font-size:11.5px}
   .todo-add-cancel{display:block;width:100%;margin-top:8px;padding:7px;border-radius:11px;background:transparent;border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted)}
-  .todo-group{margin-top:10px}
-  .todo-ghead{display:flex;align-items:center;gap:6px;margin:12px 2px 7px}
-  .todo-ghead .sdot{width:7px;height:7px;border-radius:50%;flex:none}
-  .todo-gname{font-size:12px;font-weight:900;color:#2C4A42;background:var(--mint-soft);border:1px solid var(--mint-line);padding:5px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
-  .todo-gname .n{font-size:10px;color:var(--mint-deep);opacity:.75}
-  .todo-gadd{font-size:12px;font-weight:900;color:var(--mint-deep);background:#fff;border:1px dashed var(--mint-line);padding:5px 10px;border-radius:999px;margin-left:auto}
-  .todo-item{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;background:#F7F9F8;border:1px solid #EDF1EF;margin-top:6px;font-size:13.5px;font-weight:700;color:#243A33;text-align:left;width:100%}
-  .todo-item.done{background:#EAF6C9;border-color:#DFF0AE;color:#5C6B31}
+  /* v51: 날짜 헤더 + 얇은 구분선으로 나뉘는 리스트 (참고 화면의 '=' 대신 오른쪽 끝에 과목 라벨) */
+  .todo-list{margin-top:8px}
+  .todo-lhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px 9px;border-bottom:1px solid var(--line)}
+  .todo-lhead .d{font-size:12.5px;font-weight:900;color:#2C4A42;letter-spacing:-.02em}
+  .todo-lhead .d i{font-style:normal;font-weight:700;color:#9AA9A4;font-size:11.5px;margin-left:1px;letter-spacing:0}
+  .todo-lhead .n{font-size:10.5px;font-weight:800;color:var(--dim);font-variant-numeric:tabular-nums;flex:none}
+  .todo-item{
+    display:flex;align-items:center;gap:10px;width:100%;padding:13px 2px;margin:0;border:0;
+    border-bottom:1px solid #F2F6F4;border-radius:0;background:transparent;
+    font-size:13.5px;font-weight:700;color:#243A33;text-align:left
+  }
+  .todo-item:active{background:#F7FBF9}
+  .todo-item.done{background:transparent;color:var(--dim)}
   .todo-item .tx{flex:1;min-width:0;word-break:break-word;line-height:1.45}
-  .todo-item.done .tx{text-decoration:line-through;text-decoration-color:rgba(92,107,49,.5)}
+  .todo-item.done .tx{text-decoration:line-through;text-decoration-color:rgba(130,150,142,.55)}
   .todo-ck{width:21px;height:21px;border-radius:6px;border:1.5px solid #D7E0DB;background:#fff;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
   .todo-item.done .todo-ck{background:#82BE43;border-color:#82BE43}
+  .todo-tag{
+    flex:none;max-width:38%;font-size:10px;font-weight:800;letter-spacing:-.01em;line-height:1.3;
+    color:var(--mint-deep);background:var(--mint-soft);border:1px solid var(--mint-line);border-radius:999px;
+    padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .todo-item.done .todo-tag{color:var(--dim);background:var(--gray-soft);border-color:var(--line-2)}
+  :root[data-mode="job"] .todo-item.done .todo-ck{background:var(--mint);border-color:var(--mint)}
+  :root[data-mode="job"] .todo-item:active{background:#FFF6FA}
+  :root[data-mode="job"] .todo-item{border-bottom-color:var(--line-2)}
+  :root[data-mode="job"] .todo-lhead{border-bottom-color:var(--line-2)}
+  :root[data-mode="job"] .todo-lhead .d{color:#3A1226}
   .todo-del{width:22px;height:22px;flex:none;border-radius:6px;color:#B9C7C1;font-size:14px;display:grid;place-items:center}
   .todo-del:hover{color:var(--red);background:var(--red-soft)}
   .todo-add-row{display:flex;gap:6px;margin-top:6px}
@@ -2638,32 +2671,29 @@
 
   <!-- ================= TODO ================= -->
   <main class="page" id="page-todo">
-    <div class="page-head">
+    <div class="page-head todo-head">
       <div>
         <h1><span class="em" aria-hidden="true">✅</span>할일 <span class="ph-date" id="todoDateLbl">오늘</span></h1>
       </div>
       <div class="tools">
-        <button class="cal-btn" id="todoCalBtn" type="button" aria-label="날짜 선택" title="날짜 선택"><span aria-hidden="true">📅</span></button>
+        <button class="todo-add-top" id="todoAddWide" type="button">＋ 추가</button>
       </div>
     </div>
+    <div class="todo-add-card" id="todoAddCard" hidden>
+      <div class="tac-lb">과목</div>
+      <div class="chips tac-subj" id="todoAddSubj" role="group" aria-label="할일 과목 선택"></div>
+      <div class="todo-add-row">
+        <input type="text" id="todoNewText" maxlength="120" placeholder="할일을 적어주세요" aria-label="새 할일" autocomplete="off">
+        <button class="btn primary small" id="todoAddOk" type="button">추가</button>
+      </div>
+      <button class="todo-add-cancel" id="todoAddCancel" type="button">취소</button>
+    </div>
     <div class="chips stat-subj todo-subj" id="todoSubjects" role="group" aria-label="과목 필터"></div>
-    <div class="todo-top" style="margin-top:10px">
+    <div class="todo-top">
       <span class="lb" id="todoCount">0 / 0 완료</span>
       <button class="todo-toggle" id="todoDoneToggle" aria-pressed="true"><span class="ck" aria-hidden="true"></span>완료 보기</button>
     </div>
     <div id="todoGroups"></div>
-    <div class="todo-add-wrap">
-      <button class="todo-add-wide" id="todoAddWide" type="button">＋ 추가</button>
-      <div class="todo-add-card" id="todoAddCard" hidden>
-        <div class="tac-lb">과목</div>
-        <div class="chips tac-subj" id="todoAddSubj" role="group" aria-label="할일 과목 선택"></div>
-        <div class="todo-add-row">
-          <input type="text" id="todoNewText" maxlength="120" placeholder="할일을 적어주세요" aria-label="새 할일" autocomplete="off">
-          <button class="btn primary small" id="todoAddOk" type="button">추가</button>
-        </div>
-        <button class="todo-add-cancel" id="todoAddCancel" type="button">취소</button>
-      </div>
-    </div>
   </main>
 
   <!-- ================= WRONG NOTES ================= -->
@@ -2783,30 +2813,30 @@
 
     <!-- 할일 -->
     <main class="jpage" id="jpage-todo">
-      <div class="page-head">
+      <div class="page-head todo-head">
         <div>
           <h1><span class="em" aria-hidden="true">✅</span>취업 할일</h1>
           <div class="sub" id="jobTodoSub">자소서 · 포폴 · 인적성 · 면접 준비</div>
         </div>
+        <div class="tools">
+          <button class="todo-add-top" id="jobTodoAddWide" type="button">＋ 추가</button>
+        </div>
+      </div>
+      <div class="todo-add-card" id="jobTodoAddCard" hidden>
+        <div class="tac-lb">회사 (선택)</div>
+        <div class="chips tac-subj" id="jobTodoCompanies" role="group" aria-label="회사 선택"></div>
+        <div class="todo-add-row">
+          <input type="text" id="jobTodoNewText" maxlength="120" placeholder="예: 자소서 초안 쓰기" aria-label="새 취업 할일" autocomplete="off">
+          <button class="btn primary small" id="jobTodoAddOk" type="button">추가</button>
+        </div>
+        <button class="todo-add-cancel" id="jobTodoAddCancel" type="button">취소</button>
       </div>
       <div class="chips stat-subj" id="jobTodoFilters" role="group" aria-label="회사 필터"></div>
-      <div class="todo-top" style="margin-top:8px">
+      <div class="todo-top">
         <span class="lb" id="jobTodoCount">0 / 0 완료</span>
         <button class="todo-toggle" id="jobTodoDoneToggle" aria-pressed="true"><span class="ck" aria-hidden="true"></span>완료 보기</button>
       </div>
       <div id="jobTodoGroups"></div>
-      <div class="todo-add-wrap">
-        <button class="todo-add-wide" id="jobTodoAddWide" type="button">＋ 추가</button>
-        <div class="todo-add-card" id="jobTodoAddCard" hidden>
-          <div class="tac-lb">회사 (선택)</div>
-          <div class="chips tac-subj" id="jobTodoCompanies" role="group" aria-label="회사 선택"></div>
-          <div class="todo-add-row">
-            <input type="text" id="jobTodoNewText" maxlength="120" placeholder="예: 자소서 초안 쓰기" aria-label="새 취업 할일" autocomplete="off">
-            <button class="btn primary small" id="jobTodoAddOk" type="button">추가</button>
-          </div>
-          <button class="todo-add-cancel" id="jobTodoAddCancel" type="button">취소</button>
-        </div>
-      </div>
     </main>
 
     <!-- 토디팁 -->
@@ -3507,11 +3537,18 @@
       <div class="arc-name" id="arcName"><span aria-hidden="true">🗓️</span>tody calendar</div>
     </div>
     <div class="arc-monthbar">
-      <button class="arc-nb" id="arcPrev" type="button" aria-label="기록이 있는 이전 달">‹</button>
+      <button class="arc-nb" id="arcPrev" type="button" aria-label="이전 달">‹</button>
       <span class="arc-month" id="arcMonth">2026/11</span>
-      <button class="arc-nb" id="arcNext" type="button" aria-label="기록이 있는 다음 달">›</button>
+      <button class="arc-nb" id="arcNext" type="button" aria-label="다음 달">›</button>
     </div>
-    <div class="arc-sum" id="arcSum"><span class="as-l" id="arcSumText"></span><span class="arc-streak" id="arcStreak"></span></div>
+    <div class="arc-sum" id="arcSum">
+      <span class="as-l" id="arcSumText"></span>
+      <span class="arc-sum-right"><span class="arc-streak" id="arcStreak"></span><button class="arc-shot" id="arcShot" type="button" aria-label="이 달 공부 인증샷 만들기 · 공유">📷</button></span>
+    </div>
+    <div class="card arc-cal" id="arcCal" aria-label="이 달의 기록 달력">
+      <div class="cal-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="cal-grid" id="arcGrid" role="grid" aria-label="이 달의 기록 달력"></div>
+    </div>
     <div class="arc-feed" id="arcFeed" role="list" aria-label="이 달의 기록 — 최신순"></div>
   </div>
 </div>
@@ -3639,7 +3676,7 @@
   <div class="sheet-card">
     <div class="sheet-grip"></div>
     <div class="sheet-head"><h2 id="shotTitle"><span aria-hidden="true">📷</span>공부 인증샷</h2><button class="x" data-close="shotSheet" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg></button></div>
-    <p class="sheet-sub">토디펫과 이번 달 달력을 사진 한 장으로 남겨요</p>
+    <p class="sheet-sub" id="shotSub">토디펫과 이번 달 달력을 사진 한 장으로 남겨요</p>
     <div class="shot-prev"><img id="shotImg" alt="공부 인증 카드 미리보기"></div>
     <div class="sheet-actions">
       <button class="btn ghost" id="shotSave" type="button">이미지로 저장</button>
@@ -5379,12 +5416,27 @@
     while (dayMinutes(k) > 0 || photoStore()[k]) { n++; k = addDays(k, -1); }
     return n;
   }
-  function photoStreak() {
+  /* 끝나는 날부터 거슬러 올라가며 기록이 이어진 날 수 */
+  function photoStreakFrom(k) {
     let n = 0;
-    let k = todayKey();
-    if (!photoStore()[k]) k = addDays(k, -1);
     while (photoStore()[k]) { n++; k = addDays(k, -1); }
     return n;
+  }
+  function photoStreak() {
+    let k = todayKey();
+    if (!photoStore()[k]) k = addDays(k, -1);
+    return photoStreakFrom(k);
+  }
+  /* v51: 그 달 기준 연속 인증 — 이번 달은 오늘 기준, 지난 달은 그 달 마지막 기록일부터 */
+  function monthStreak(y, m) {
+    const now = new Date();
+    if (y === now.getFullYear() && m === now.getMonth()) return photoStreak();
+    const pre = monthKeyOf(y, m);
+    const days = Object.keys(photoStore())
+      .filter((k) => k.indexOf(pre) === 0 && calRecorded(photoStore()[k]))
+      .sort();
+    if (!days.length) return 0;
+    return photoStreakFrom(days[days.length - 1]);
   }
 
   /* 복습 계산 */
@@ -5555,7 +5607,11 @@
       if (prevPage !== 'home') rotateHeroQuote();   /* 다른 탭에서 홈으로 돌아오면 새 명언 */
       renderHome();
     }
-    if (name === 'timetable') renderTimetable();
+    if (name === 'timetable') {
+      /* v51: 다른 날짜를 보다가 다른 탭을 다녀오면 오늘로 초기화 */
+      if (prevPage !== 'timetable') ttDate = todayKey();
+      renderTimetable();
+    }
     if (name === 'todo') renderTodo();
     if (name === 'wrong') renderWrong();
     if (name === 'master') renderMaster();
@@ -5825,17 +5881,36 @@
     return cells;
   }
 
-  function shotModel() {
+  function shotModel(y, m) {
     const c = cert();
     const info = petInfo(c);
     const now = new Date();
+    /* v51: 아카이브에서는 보고 있는 그 달 달력·연속 인증으로 그린다 */
+    const yy = Number.isFinite(Number(y)) && y != null && y !== '' ? Number(y) : now.getFullYear();
+    const mm = Number.isFinite(Number(m)) && m != null && m !== '' ? Number(m) : now.getMonth();
     return {
       name: petName(info.animal.id), emoji: info.animal.emoji,
       kind: info.animal.id, src: petImgSrc(info.stageId, info.animal.id), stage: info.stageId,
       pct: Math.round(info.pct), total: info.total, complete: info.complete,
-      y: now.getFullYear(), m: now.getMonth(), month: now.getMonth() + 1,
-      streak: photoStreak(), cells: shotMonthCells(now.getFullYear(), now.getMonth())
+      y: yy, m: mm, month: mm + 1,
+      streak: monthStreak(yy, mm), cells: shotMonthCells(yy, mm)
     };
+  }
+
+  /* 아카이브에서 보고 있는 달의 사진도 카드에 그릴 수 있게 미리 받아 둔다 */
+  let shotExtraMonth = null;   /* [y, m] — renderArchive가 맞춘다 */
+  function shotMonthImgKeys(y, m) {
+    const store = photoStore();
+    const pre = monthKeyOf(y, m);
+    return Object.keys(store).filter((k) => k.indexOf(pre) === 0 && (store[k] || {}).img);
+  }
+  function shotPrewarmMonth(y, m) {
+    shotMonthImgKeys(y, m).forEach((k) => {
+      if (shotCache.photos[k]) return;
+      const im = new Image();
+      im.onload = () => { shotCache.photos[k] = im; };
+      im.src = photoStore()[k].img;
+    });
   }
 
   /* 화면을 그릴 때마다 미리 받아 둔다 — 첫 탭에서 바로(동기로) 그리기 위해서 */
@@ -5861,7 +5936,13 @@
       im.onload = () => { shotCache.photos[key] = im; };
       im.src = c.img;
     });
-    Object.keys(shotCache.photos).forEach((k) => { if (!keep[k]) delete shotCache.photos[k]; });
+    Object.keys(shotCache.photos).forEach((k) => {
+      if (shotExtraMonth && k.indexOf(monthKeyOf(shotExtraMonth[0], shotExtraMonth[1])) === 0) return;
+      if (!keep[k]) delete shotCache.photos[k];
+    });
+    if (shotExtraMonth && $('calArchive') && $('calArchive').classList.contains('open')) {
+      shotPrewarmMonth(shotExtraMonth[0], shotExtraMonth[1]);
+    }
     /* v45: 카드 이모지(🔥 · 펫 종류)와 하단 Tody 로고도 미리 받아 둔다(v46: 달력 헤더 이모지 없음) */
     shotNoto('🔥');
     if (md.emoji) shotNoto(md.emoji);
@@ -6156,8 +6237,8 @@
       divY: divY, calY: calY2, dowY: dowY, gridTop: gridTop, gridBottom: gridBottom, foot2Y: foot2Y } };
   }
 
-  function shotPng() {
-    const md = shotModel();
+  function shotPng(y, m) {
+    const md = shotModel(y, m);
     const out = drawShotCard(md);
     return { url: out.cv.toDataURL('image/png'), w: out.cv.width, h: out.cv.height, model: md, geom: out.geom };
   }
@@ -6168,11 +6249,19 @@
     for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
     return new Blob([arr], { type: 'image/png' });
   }
-  function shotFileName() { return 'tody-공부인증-' + todayKey() + '.png'; }
+  /* 파일 이름 — 홈은 오늘 날짜, 아카이브는 보고 있는 연·월 */
+  let shotFileMonth = '';      /* 'YYYY-MM' 또는 '' */
+  function shotFileName() { return 'tody-공부인증-' + (shotFileMonth || todayKey()) + '.png'; }
 
-  function openShotSheet(url) {
+  function openShotSheet(url, monthTag) {
     lastShot = url;
+    shotFileMonth = monthTag || '';
     $('shotImg').src = url;
+    if ($('shotSub')) {
+      $('shotSub').textContent = monthTag
+        ? monthTag.replace('-', '.') + ' 달의 토디펫과 달력을 사진 한 장으로 남겨요'
+        : '토디펫과 이번 달 달력을 사진 한 장으로 남겨요';
+    }
     $('shotShare').hidden = !(navigator.share && typeof File === 'function');
     $('shotSheet').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -6220,19 +6309,46 @@
     openShotSheet(shot.url);
     return 'preview';
   }
+  /* v51: 아카이브 📷 — 보고 있는 그 달(지난 달 포함)의 달력·연속 인증으로 카드를 만든다 */
+  function takeArchiveShot() {
+    if (shotBusy) return 'busy';
+    const key = arcList[arcIdx];
+    if (!key) { toast('인증샷을 만들 달을 찾지 못했어요'); return 'error'; }
+    const y = Number(key.slice(0, 4)), m = Number(key.slice(5, 7)) - 1;
+    shotBusy = true;
+    const btn = $('arcShot');
+    if (btn) btn.classList.add('busy');
+    const done = () => { shotBusy = false; if (btn) btn.classList.remove('busy'); };
+    let shot;
+    try { shot = shotPng(y, m); }
+    catch (e) { done(); toast('인증샷을 만들지 못했어요 · 잠시 후 다시 시도해 주세요'); return 'error'; }
+    done();
+    openShotSheet(shot.url, y + '-' + pad(m + 1));
+    return 'preview';
+  }
 
-  /* ---------- 월간 기록 아카이브 (기록 있는 달 + 이번 달만 · 최신순 다이어리 피드) ---------- */
+  /* ---------- 월간 기록 아카이브 (달력 + 최신순 다이어리 피드) ---------- */
   let arcList = [], arcIdx = 0;
+  /* v51: 한 달씩 넘길 수 있는 달 목록 — 기록이 없는 달도 열어 그 달 인증샷을 만들 수 있게.
+     바닥은 가장 오래된 기록 달, 그것이 최근 12개월 안이면 12개월 전부터. */
   function archiveMonths() {
-    const set = {};
     const now = new Date();
-    set[monthKeyOf(now.getFullYear(), now.getMonth())] = 1;
+    const curY = now.getFullYear(), curM = now.getMonth();
+    let floor = new Date(curY, curM - 11, 1);
     const store = photoStore();
     Object.keys(store).forEach((k) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
-      if (calRecorded(store[k])) set[k.slice(0, 7)] = 1;
+      if (!calRecorded(store[k])) return;
+      const d = fromKey(k.slice(0, 7) + '-01');
+      if (d.getTime() < floor.getTime()) floor = d;
     });
-    return Object.keys(set).sort();
+    const out = [];
+    let y = floor.getFullYear(), m = floor.getMonth();
+    while (y < curY || (y === curY && m <= curM)) {
+      out.push(monthKeyOf(y, m));
+      m += 1; if (m > 11) { m = 0; y += 1; }
+    }
+    return out;
   }
 
   /* 그 달의 기록을 최신순으로 — 사진·일기 둘 다/사진만/일기만 모두 포함 */
@@ -6293,23 +6409,31 @@
       const now = new Date();
       idx = arcList.indexOf(monthKeyOf(now.getFullYear(), now.getMonth()));
     }
-    arcIdx = Math.max(0, idx);
+    arcIdx = Math.max(0, Math.min(arcList.length - 1, idx));
     const key = arcList[arcIdx];
     const y = Number(key.slice(0, 4));
     const m = Number(key.slice(5, 7)) - 1;
     $('arcMonth').textContent = y + '/' + pad(m + 1);
     const feed = monthFeed(y, m);
     $('arcSumText').textContent = feed.length ? '이 달 기록 ' + feed.length + '일' : '';
-    /* 연속 인증은 오늘 기준 — 기록이 0일이어도 우측에 항상 보여준다 */
-    $('arcStreak').textContent = '🔥 ' + photoStreak() + '일 연속 인증';
-    $('arcStreak').setAttribute('aria-label', photoStreak() + '일 연속 인증');
+    /* v51: 연속 인증은 보고 있는 그 달 기준 — 기록이 0일이어도 우측에 항상 보여준다 */
+    const st = monthStreak(y, m);
+    $('arcStreak').textContent = '🔥 ' + st + '일 연속 인증';
+    $('arcStreak').setAttribute('aria-label', st + '일 연속 인증');
+    /* v51: 달력이 먼저, 그 아래로 기록 리스트 */
+    $('arcGrid').innerHTML = calGridHTML(y, m);
+    $('arcGrid').setAttribute('aria-label', y + '년 ' + (m + 1) + '월 기록 달력');
+    $('arcShot').setAttribute('aria-label', y + '.' + pad(m + 1) + ' 공부 인증샷 만들기 · 공유');
     $('arcFeed').innerHTML = feed.length
       ? feed.map(feedRowHTML).join('')
       : '<div class="arc-empty"><span class="em" aria-hidden="true">🗓️</span>' +
-        '<b>아직 이번 달 기록이 없어요</b><span>오늘 토디너리를 남겨보세요</span></div>';
+        '<b>아직 이 달 기록이 없어요</b><span>오늘 토디너리를 남겨보세요</span></div>';
     $('arcPrev').disabled = arcIdx <= 0;
     $('arcNext').disabled = arcIdx >= arcList.length - 1;
     $('calArchive').scrollTop = 0;
+    /* 카드에 그릴 그 달 사진을 미리 받아 둔다 */
+    shotExtraMonth = [y, m];
+    shotPrewarmMonth(y, m);
   }
 
   /* 홈·아카이브 공통 날짜 클릭 */
@@ -7686,48 +7810,56 @@
   let todoAddOpen = false;
   let todoAddSid = '';
 
+  /* v51: 할일은 날짜 헤더 + 얇은 구분선 리스트로 — 참고 화면의 '=' 대신 오른쪽 끝에 과목 라벨 */
+  function todoSubjectLabel(t) {
+    const id = todoItemSubjectId(t);
+    if (!id) return '일반';
+    const s = cert().subjects.find((x) => x.id === id);
+    return (s && s.name) || '일반';
+  }
+  function todoRowsHTML(list, tagOf, delAttr) {
+    return list.map((t) =>
+      '<div class="todo-item' + (t.done ? ' done' : '') + '" ' + delAttr.item + '="' + esc(t.id) + '" role="checkbox" aria-checked="' + (t.done ? 'true' : 'false') + '" tabindex="0">' +
+        '<span class="todo-ck" aria-hidden="true">' + (t.done ? '✓' : '') + '</span>' +
+        '<span class="tx">' + esc(t.text) + '</span>' +
+        '<span class="todo-tag">' + esc(tagOf(t)) + '</span>' +
+        '<button class="todo-del" ' + delAttr.del + '="' + esc(t.id) + '" aria-label="' + esc(t.text) + ' 삭제">×</button>' +
+      '</div>').join('');
+  }
+  function todoListHTML(headLeft, list, tagOf, delAttr, emptyMsg) {
+    return '<div class="todo-list">' +
+      '<div class="todo-lhead"><span class="d">' + headLeft + '</span></div>' +
+      (list.length ? todoRowsHTML(list, tagOf, delAttr) : '<div class="todo-empty">' + emptyMsg + '</div>') +
+    '</div>';
+  }
+
   function renderTodo() {
     const c = cert();
-    $('todoDateLbl').textContent = todoDate === todayKey() ? '오늘' : todoDate;
+    /* v51: 제목 옆 📅 를 없애 오늘 할일만 본다 — 다른 탭을 다녀와도 늘 오늘 */
+    todoDate = todayKey();
+    $('todoDateLbl').textContent = '오늘';
     const items = c.todos[todoDate] || [];
     const done = items.filter((t) => t.done).length;
     $('todoCount').textContent = done + ' / ' + items.length + ' 완료';
     paintShowDone();
     renderTodoSubjects();
 
-    /* 과목별로 묶어서 보여준다 (전체 = 과목들 + 일반) */
-    const buckets = [];
-    if (todoSubject === 'all') {
-      c.subjects.forEach((s, i) => buckets.push({ id: s.id, name: s.name || '(이름 없음)', color: SUBJ_COLORS[i % SUBJ_COLORS.length] }));
-      buckets.push({ id: '', name: '일반', color: '#B9C7C1' });
-    } else if (todoSubject === 'none') {
-      buckets.push({ id: '', name: '일반', color: '#B9C7C1' });
-    } else {
-      const i = c.subjects.findIndex((s) => s.id === todoSubject);
-      if (i >= 0) buckets.push({ id: c.subjects[i].id, name: c.subjects[i].name || '(이름 없음)', color: SUBJ_COLORS[i % SUBJ_COLORS.length] });
-      else buckets.push({ id: '', name: '일반', color: '#B9C7C1' });
-    }
-    let html = '';
-    buckets.forEach((b) => {
-      const all = items.filter((t) => todoItemSubjectId(t) === b.id);
-      if (!all.length && todoSubject === 'all') return;
-      const list = all.filter((t) => showDone || !t.done);
-      const rows = list.map((t) =>
-        '<div class="todo-item' + (t.done ? ' done' : '') + '" data-titem="' + esc(t.id) + '" role="checkbox" aria-checked="' + (t.done ? 'true' : 'false') + '" tabindex="0">' +
-          '<span class="todo-ck" aria-hidden="true">' + (t.done ? '✓' : '') + '</span>' +
-          '<span class="tx">' + esc(t.text) + '</span>' +
-          '<button class="todo-del" data-tdel="' + esc(t.id) + '" aria-label="' + esc(t.text) + ' 삭제">×</button>' +
-        '</div>').join('');
-      html += '<div class="todo-group" data-cat="' + esc(b.id) + '" data-tgname="' + esc(b.name) + '">' +
-        '<div class="todo-ghead"><span class="sdot" style="background:' + b.color + '" aria-hidden="true"></span>' +
-          '<span class="todo-gname">' + esc(b.name) + ' <span class="n">' + all.filter((t) => t.done).length + '/' + all.length + '</span></span></div>' +
-        (rows || '<div class="todo-empty">' + (all.length ? '완료한 항목만 있어요 · ‘완료 보기’를 켜보세요' : '이 과목에 적은 할일이 없어요') + '</div>') +
-      '</div>';
-    });
-    if (!html) {
-      html = '<div class="todo-empty">' + (items.length ? '이 날 적은 할일이 없어요' : '아직 할일이 없어요') + ' · 아래 ＋ 추가로 적어보세요.</div>';
-    }
-    $('todoGroups').innerHTML = html;
+    /* 과목 칩은 거르는 역할만 — 목록은 한 줄짜리 리스트 */
+    const keep = (t) => {
+      if (todoSubject === 'all') return true;
+      if (todoSubject === 'none') return !todoItemSubjectId(t);
+      return todoItemSubjectId(t) === todoSubject;
+    };
+    const picked = items.filter(keep);
+    const list = picked.filter((t) => showDone || !t.done)
+      .map((t, i) => ({ t: t, i: i }))
+      .sort((a, b) => ((a.t.done ? 1 : 0) - (b.t.done ? 1 : 0)) || (a.i - b.i))
+      .map((x) => x.t);
+    const d = fromKey(todoDate);
+    const headLeft = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 <i>(' + WEEKDAY[d.getDay()] + ')</i>';
+    const emptyMsg = picked.length ? '완료한 항목만 있어요 · ‘완료 보기’를 켜보세요'
+      : (items.length && todoSubject !== 'all' ? '이 과목에 적은 할일이 없어요' : '아직 할일이 없어요 · 위 ＋ 추가로 적어보세요');
+    $('todoGroups').innerHTML = todoListHTML(headLeft, list, todoSubjectLabel, { item: 'data-titem', del: 'data-tdel' }, emptyMsg);
     $('todoAddWide').hidden = todoAddOpen;
     $('todoAddCard').hidden = !todoAddOpen;
   }
@@ -7782,7 +7914,6 @@
     try { $('todoNewText').focus(); } catch (e) {}
   }
 
-  $('todoCalBtn').addEventListener('click', () => openDateSheet('todo'));
   $('todoDoneToggle').addEventListener('click', () => { showDone = !showDone; showDoneSave(); renderTodo(); renderJobTodos(); });
   $('todoSubjects').addEventListener('click', (e) => {
     const b = e.target.closest('[data-todosubj]');
@@ -8105,6 +8236,8 @@
   $('calCountBtn').addEventListener('click', openArchive);
   $('calGrid').addEventListener('click', onCalDayClick);
   $('arcFeed').addEventListener('click', onCalDayClick);
+  $('arcGrid').addEventListener('click', onCalDayClick);
+  $('arcShot').addEventListener('click', takeArchiveShot);
   $('arcBack').addEventListener('click', closeArchive);
   $('arcPrev').addEventListener('click', () => { if (!$('arcPrev').disabled) { arcIdx--; renderArchive(); } });
   $('arcNext').addEventListener('click', () => { if (!$('arcNext').disabled) { arcIdx++; renderArchive(); } });
@@ -9635,31 +9768,12 @@
     const all = state.job.todos.slice().sort((a, b) => ((a.done - b.done) || a.id.localeCompare(b.id)));
     const picked = jobTodoFilter === 'all' ? all : all.filter((t) => t.company === jobTodoFilter);
     const shown = showDone ? picked : picked.filter((t) => !t.done);
-    const groups = [];
-    if (jobTodoFilter === 'all') {
-      comps.forEach((c) => groups.push({ name: c, items: shown.filter((t) => t.company === c) }));
-      groups.push({ name: '공통', items: shown.filter((t) => !t.company) });
-    } else {
-      groups.push({ name: jobTodoFilter, items: shown });
-    }
     $('jobTodoCount').textContent = picked.filter((t) => t.done).length + ' / ' + picked.length + ' 완료';
     paintShowDone();
-    let html = '';
-    groups.forEach((g) => {
-      if (!g.items.length && jobTodoFilter === 'all') return;
-      const rows = g.items.map((t) =>
-        '<div class="todo-item' + (t.done ? ' done' : '') + '" data-jtitem="' + esc(t.id) + '" role="checkbox" aria-checked="' + !!t.done + '" tabindex="0">' +
-        '<span class="todo-ck" aria-hidden="true">' + (t.done ? '✓' : '') + '</span>' +
-        '<span class="tx">' + esc(t.text) + '</span>' +
-        '<button class="todo-del" data-jtdel="' + esc(t.id) + '" aria-label="' + esc(t.text) + ' 삭제">×</button>' +
-        '</div>').join('');
-      html += '<div class="todo-group" data-jtco="' + esc(g.name) + '">' +
-        '<div class="todo-ghead"><span class="sdot" style="background:var(--mint)" aria-hidden="true"></span>' +
-        '<span class="todo-gname">' + esc(g.name) + ' <span class="n">' + g.items.filter((t) => t.done).length + '/' + g.items.length + '</span></span></div>' +
-        (rows || '<div class="todo-empty">이 회사에 적은 할일이 없어요</div>') +
-        '</div>';
-    });
-    $('jobTodoGroups').innerHTML = html || '<div class="todo-empty">아직 취업 할일이 없어요 · 아래 ＋ 추가로 적어보세요.</div>';
+    /* v51: 회사별 묶음 대신 한 줄짜리 리스트 — 오른쪽 끝에 회사(공고) 라벨 */
+    const head = jobTodoFilter === 'all' ? '전체 할일' : jobTodoFilter;
+    const emptyMsg = picked.length ? '완료한 항목만 있어요 · ‘완료 보기’를 켜보세요' : '아직 취업 할일이 없어요 · 위 ＋ 추가로 적어보세요';
+    $('jobTodoGroups').innerHTML = todoListHTML(head, shown, (t) => t.company || '공통', { item: 'data-jtitem', del: 'data-jtdel' }, emptyMsg);
     $('jobTodoAddWide').hidden = jobTodoAddOpen;
     $('jobTodoAddCard').hidden = !jobTodoAddOpen;
     $('jobTodoCompanies').innerHTML = [''].concat(comps).map((c) =>
@@ -11152,7 +11266,7 @@
     /* v44: 📷 공부 인증샷 */
     shot: {
       take: takeShot, model: shotModel, prewarm: shotPrewarm,
-      png: () => { const s = shotPng(); return { url: s.url, w: s.w, h: s.h, geom: s.geom, model: s.model }; },
+      png: (y, m) => { const s = shotPng(y, m); return { url: s.url, w: s.w, h: s.h, geom: s.geom, model: s.model }; },
       open: (url) => openShotSheet(url || lastShot || shotPng().url),
       last: () => lastShot,
       cache: () => ({ pet: !!shotCache.pet, petSrc: shotCache.petSrc, photos: Object.keys(shotCache.photos).length }),
@@ -11162,6 +11276,16 @@
         w: shotLogo.img ? shotLogo.img.naturalWidth : 0, h: shotLogo.img ? shotLogo.img.naturalHeight : 0 })
     },
     heroIcon: () => ({ icon: heroSubjectIcon(), key: heroIconKey }),
+    /* v51: 아카이브 · 할일 상태 */
+    archive: () => ({
+      open: document.getElementById('calArchive').classList.contains('open'),
+      key: arcList[arcIdx] || '', idx: arcIdx, list: arcList.slice(),
+      streak: monthStreak(Number((arcList[arcIdx] || '0-0').slice(0, 4)), Number((arcList[arcIdx] || '0-0').slice(5, 7)) - 1),
+      shotMonth: shotExtraMonth ? shotExtraMonth.slice() : null
+    }),
+    archiveShot: takeArchiveShot,
+    months: () => archiveMonths(),
+    todo: () => ({ date: todoDate, subject: todoSubject, addOpen: todoAddOpen }),
     rareState: rareState, rareOf: rareOf, studyTotalMinutes: studyTotalMinutes, checkRareUnlocks: checkRareUnlocks,
     armRare: () => { rareArmed = true; },
     cloud: cloud, cloudSync: cloudSync, cloudPush: cloudPushNow, cloudOpen: cloudOpen,
