@@ -492,10 +492,12 @@
   .arc-sum:empty{display:none}
   .arc-sum .as-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .arc-sum-right{display:inline-flex;align-items:center;gap:6px;flex:none}
-  /* v51: 아카이브 📷 — 보고 있는 그 달(지난 달 포함)의 인증샷 */
+  /* v53: 아카이브 📷 — 테두리·배경·그림자를 걷어내고 이모지만 남긴다(클릭 영역 32px은 그대로).
+     이모지 크기는 바로 왼쪽 '🔥 N일 연속 인증' 알약 높이(≈23.8px)에 맞춘다 —
+     Noto 이모지 img는 1.12em이라 font-size 21px = 23.5px. */
   .arc-shot{
-    width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:11px;
-    border:1px solid var(--line);background:#fff;font-size:14px;line-height:1;box-shadow:var(--shadow)
+    width:32px;height:32px;flex:none;display:grid;place-items:center;padding:0;
+    border:0;background:none;box-shadow:none;font-size:21px;line-height:1
   }
   .arc-shot:active{transform:scale(.94)}
   .arc-shot.busy{opacity:.6}
@@ -611,8 +613,9 @@
   .page-head .tools{display:flex;align-items:center;gap:5px;flex:none}
   /* 페이지 제목 옆 현재 날짜: 오늘 / YYYY-MM-DD */
   .page-head h1 .ph-date{font-size:12px;font-weight:800;color:#9CA3AF;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-left:1px}
-  /* 제목 줄 오른쪽 📅 달력 버튼 */
-  .cal-btn{width:38px;height:38px;padding:0;flex:none;border-radius:13px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+  /* 제목 줄 오른쪽 📅 달력 버튼 — v53: 테두리·배경·그림자 없이 이모지만(클릭 영역 38px은 그대로).
+     이모지 크기는 왼쪽 '⏱️ 토디테이블'의 시계(.page-head h1 .em 17px)와 같게 둔다. */
+  .cal-btn{width:38px;height:38px;padding:0;flex:none;border:0;background:none;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
   .cal-btn:active{transform:scale(.96)}
   /* 날짜 선택 달력 시트 */
   .calsheet .cs-month{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 10px}
@@ -1466,7 +1469,8 @@
   .qrow-time{font-size:12.5px;font-weight:900;color:var(--mint-deep);font-variant-numeric:tabular-nums;flex:none;font-family:inherit}
 
   /* ---------- 할일 ---------- */
-  .todo-toggle{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--muted);padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:#fff}
+  /* v53: [☑️ 완료 보기]와 [＋ 추가]의 세로 높이를 34px로 똑같이 맞춘다(box-sizing:border-box 기준) */
+  .todo-toggle{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;box-sizing:border-box;line-height:1;font-size:11.5px;font-weight:800;color:var(--muted);border-radius:999px;border:1px solid var(--line);background:#fff}
   .todo-toggle.on{color:var(--mint-deep);border-color:var(--mint-line);background:var(--mint-soft)}
   .todo-toggle .ck{width:15px;height:15px;border-radius:4px;border:1.6px solid #C2D1CB;background:#fff;display:grid;place-items:center;flex:none;font-size:10px;line-height:1;color:#fff;transition:background .15s,border-color .15s}
   .todo-toggle.on .ck{background:var(--mint);border-color:var(--mint)}
@@ -1525,6 +1529,32 @@
   .todo-del:hover{color:var(--red);background:var(--red-soft)}
   .todo-add-row{display:flex;gap:6px;margin-top:6px}
   .todo-add-row input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:700;background:#fff}
+  /* v53: 할일 삭제 이중 확인 — 목록의 × 를 누르면 바로 지우지 않고 화면 가운데의 작은 팝업을 띄운다 */
+  .sheet.confirm{align-items:center;padding:0 22px}
+  .sheet.confirm .sheet-card{
+    width:min(100%,324px);max-width:324px;border-radius:24px;padding:22px 20px calc(18px + env(safe-area-inset-bottom));
+    text-align:center;animation:cfPop .2s cubic-bezier(.22,1,.36,1)
+  }
+  @keyframes cfPop{from{transform:scale(.94);opacity:.5}to{transform:none;opacity:1}}
+  .sheet.confirm .cf-ico{
+    width:46px;height:46px;margin:0 auto 11px;border-radius:16px;display:grid;place-items:center;
+    background:var(--red-soft);border:1px solid #F8DFDE;font-size:21px;line-height:1
+  }
+  .sheet.confirm h2{font-size:16.5px;font-weight:900;letter-spacing:-.025em;color:#12241F}
+  .sheet.confirm .cf-item{
+    margin-top:11px;padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:var(--card-soft);
+    font-size:13px;font-weight:800;color:#243A33;line-height:1.42;word-break:break-word;
+    max-height:96px;overflow:auto;text-align:center
+  }
+  .sheet.confirm .cf-hint{margin-top:9px;font-size:11px;font-weight:700;color:var(--dim)}
+  .sheet.confirm .cf-actions{display:flex;gap:8px;margin-top:16px}
+  .sheet.confirm .cf-actions .btn{flex:1;height:44px;padding:0;justify-content:center;text-align:center;font-size:13.5px;font-weight:900;border-radius:13px}
+  .sheet.confirm .cf-actions #delOk{background:var(--red-soft);border-color:#F8D3D2;color:var(--red)}
+  /* 잡모드(핑크 테마)에선 같은 팝업도 핑크로 */
+  :root[data-mode="job"] .sheet.confirm .cf-ico{background:#FFEFF6;border-color:#F9DCE9}
+  :root[data-mode="job"] .sheet.confirm h2{color:#3A1226}
+  :root[data-mode="job"] .sheet.confirm .cf-item{border-color:#F6DCE8;background:#FFF8FB;color:#3A1226}
+  :root[data-mode="job"] .sheet.confirm .cf-actions #delOk{background:#FCE7F0;border-color:#F6C7DB;color:#B23062}
 
   /* 할일 달력 보기 전환 (일간/주간/월간) */
   .todo-cal-card{padding:2px 8px 8px}
@@ -2978,6 +3008,21 @@
     <div class="cal-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
     <div class="cs-grid" id="dateSheetGrid" role="group" aria-label="날짜 선택"></div>
     <p class="cs-hint" id="dateSheetHint">기록이 있는 날짜만 고를 수 있어요</p>
+  </div>
+</div>
+
+<!-- ================= v53: 할일 삭제 이중 확인 (커스텀 확인 팝업) ================= -->
+<div class="sheet confirm" id="delConfirm" role="dialog" aria-modal="true" aria-labelledby="delConfirmTitle">
+  <div class="veil" data-close="delConfirm"></div>
+  <div class="sheet-card">
+    <div class="cf-ico" aria-hidden="true">🗑️</div>
+    <h2 id="delConfirmTitle">할일을 삭제할까요?</h2>
+    <p class="cf-item" id="delConfirmItem"></p>
+    <p class="cf-hint">지운 할일은 되돌릴 수 없어요</p>
+    <div class="cf-actions">
+      <button class="btn ghost" id="delCancel" type="button" data-close="delConfirm">취소</button>
+      <button class="btn" id="delOk" type="button">삭제</button>
+    </div>
   </div>
 </div>
 
@@ -6472,25 +6517,24 @@
 
   /* ---------- 월간 기록 아카이브 (달력 + 최신순 다이어리 피드) ---------- */
   let arcList = [], arcIdx = 0;
-  /* v51: 한 달씩 넘길 수 있는 달 목록 — 기록이 없는 달도 열어 그 달 인증샷을 만들 수 있게.
-     바닥은 가장 오래된 기록 달, 그것이 최근 12개월 안이면 12개월 전부터. */
+  /* v53: 넘기는 달 = 기록이 있는 달만 (기록 0인 달은 건너뛰다).
+     · 이번 달(오늘이 속한 달)은 기록이 없어도 늘 목록에 있다.
+     · 그 밖에는 그 달 아카이브 달력에 표시되는 기록(사진·일기)이 있는 달만 넣는다.
+     · 이번 달이 끝이라 앞으로의 달은 없다.
+     예: 9월만 기록이 있으면 12월 ‹ → 9월, 9월 › → 12월 (양 끝에서는 화살표 disabled). */
   function archiveMonths() {
     const now = new Date();
-    const curY = now.getFullYear(), curM = now.getMonth();
-    let floor = new Date(curY, curM - 11, 1);
+    const cur = monthKeyOf(now.getFullYear(), now.getMonth());
+    const out = [cur];
     const store = photoStore();
     Object.keys(store).forEach((k) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
       if (!calRecorded(store[k])) return;
-      const d = fromKey(k.slice(0, 7) + '-01');
-      if (d.getTime() < floor.getTime()) floor = d;
+      const mk = k.slice(0, 7);
+      if (mk >= cur) return;                 /* 이번 달·앞으로의 달은 위에서 이미 */
+      if (out.indexOf(mk) < 0) out.push(mk);
     });
-    const out = [];
-    let y = floor.getFullYear(), m = floor.getMonth();
-    while (y < curY || (y === curY && m <= curM)) {
-      out.push(monthKeyOf(y, m));
-      m += 1; if (m > 11) { m = 0; y += 1; }
-    }
+    out.sort();
     return out;
   }
 
@@ -8000,6 +8044,33 @@
     }
     return null;
   }
+  /* v53: 할일 삭제는 이중 확인 — × 를 누르면 바로 지우지 않고 확인 팝업을 띄운다.
+     window.confirm 대신 앱 테마(민트 · 잡모드는 핑크)의 커스텀 모달을 쓴다.
+     바깥(veil)·[취소]·Escape로 닫히고, [삭제]를 눌렀을 때만 doIt을 실행한다. */
+  let delConfirmDo = null;
+  function closeDelConfirm() {
+    delConfirmDo = null;
+    closeSheet('delConfirm');
+  }
+  function askTodoDelete(text, doIt) {
+    const box = $('delConfirmItem');
+    if (box) box.textContent = text || '';
+    delConfirmDo = typeof doIt === 'function' ? doIt : null;
+    openSheet('delConfirm');
+    const ok = $('delOk');
+    if (ok) setTimeout(() => { try { ok.focus({ preventScroll: true }); } catch (e) {} }, 40);
+  }
+  if ($('delOk')) $('delOk').addEventListener('click', () => {
+    const fn = delConfirmDo;
+    delConfirmDo = null;
+    closeSheet('delConfirm');
+    if (fn) fn();
+  });
+  if ($('delConfirm')) $('delConfirm').addEventListener('click', (e) => {
+    /* veil·취소·✕ 로 닫히면 대기 중인 삭제도 버린다 */
+    if (e.target.closest('[data-close]') || e.target.classList.contains('veil')) delConfirmDo = null;
+  });
+
   /* 날짜 헤더 안쪽: 왼쪽 날짜 · 오른쪽 그 날의 달성률 */
   function todoDayHeadInner(k) {
     const d = fromKey(k);
@@ -8103,11 +8174,17 @@
     if (del) {
       const hit = todoFind(del.dataset.tdel);
       if (!hit) return;
-      const c = cert();
-      c.todos[hit.k] = (c.todos[hit.k] || []).filter((t) => t.id !== hit.t.id);
-      if (!c.todos[hit.k].length) delete c.todos[hit.k];
-      save(true);
-      renderTodo();
+      /* v53: 바로 지우지 않고 확인 팝업 → [삭제]를 눌러야 지운다 */
+      askTodoDelete(hit.t.text, () => {
+        const c = cert();
+        const now = todoFind(hit.t.id);
+        if (!now) return;
+        c.todos[now.k] = (c.todos[now.k] || []).filter((t) => t.id !== hit.t.id);
+        if (!c.todos[now.k].length) delete c.todos[now.k];
+        save(true);
+        renderTodo();
+        toast('할일을 지웠어요');
+      });
       return;
     }
     const item = e.target.closest('[data-titem]');
@@ -9965,7 +10042,18 @@
   $('jobTodoCompanies').addEventListener('click', (e) => { const b = e.target.closest('[data-jtc]'); if (!b) return; jobTodoCompany = b.dataset.jtc; renderJobTodos(); });
   $('jobTodoGroups').addEventListener('click', (e) => {
     const del = e.target.closest('[data-jtdel]');
-    if (del) { state.job.todos = state.job.todos.filter((t) => t.id !== del.dataset.jtdel); save(); renderJobTodos(); return; }
+    if (del) {
+      /* v53: 바로 지우지 않고 확인 팝업 → [삭제]를 눌러야 지운다 */
+      const target = state.job.todos.find((t) => t.id === del.dataset.jtdel);
+      if (!target) return;
+      askTodoDelete(target.text, () => {
+        state.job.todos = state.job.todos.filter((t) => t.id !== target.id);
+        save();
+        renderJobTodos();
+        toast('할일을 지웠어요');
+      });
+      return;
+    }
     const it = e.target.closest('[data-jtitem]');
     if (it) {
       const t = state.job.todos.find((x) => x.id === it.dataset.jtitem);
@@ -11391,6 +11479,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if ($('lightbox').classList.contains('open')) { closeLightbox(); return; }
+    if ($('delConfirm') && $('delConfirm').classList.contains('open')) { closeDelConfirm(); return; }
     if ($('shelfModal') && $('shelfModal').classList.contains('open')) { closeAwardView(); return; }
     const open = document.querySelector('.sheet.open');
     if (open) { closeSheet(open.id); return; }
