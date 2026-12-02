@@ -1485,15 +1485,21 @@
   .todo-add-top[hidden]{display:none}
   .todo-add-card{margin-top:10px;padding:13px 13px 11px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
   .todo-add-card .tac-lb{font-size:10.5px;font-weight:900;letter-spacing:.06em;color:var(--dim);margin-bottom:6px}
-  .todo-add-card .tac-subj{flex-wrap:wrap;padding:0;margin-bottom:8px}
-  /* v52: ＋ 추가 카드의 날짜 — 기본은 오늘, 눌러서 다른 날도 고른다 */
+  .todo-add-card .tac-subj{flex-wrap:nowrap;padding:0 0 2px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+  /* v52: ＋ 추가 카드의 날짜 — 기본은 오늘, 눌러서 다른 날도 고른다.
+     v53: iOS 사파리는 input[type=date]에 자기 기준 min-width를 쒀 카드 밖으로 밀어내므로(스크린샷),
+     appearance:none으로 그 보정을 끄고 카드 안쪽 여백 안에 정확히 들어가게 묶는다. */
   .todo-add-card .tac-date{
-    display:block;width:100%;min-height:40px;margin:0 0 10px;padding:8px 12px;border-radius:12px;
+    display:block;width:100%;max-width:100%;min-width:0;min-inline-size:0;box-sizing:border-box;
+    height:44px;min-height:44px;max-height:44px;margin:0 0 10px;padding:0 12px;border-radius:12px;
+    -webkit-appearance:none;appearance:none;overflow:hidden;text-align:left;
     border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:800;color:#243A33;
-    font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em
+    font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.15
   }
+  .todo-add-card .tac-date::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
+  .todo-add-card .tac-date::-webkit-calendar-picker-indicator{opacity:.42;margin-left:auto;flex:none}
   :root[data-mode="job"] .todo-add-card .tac-date{color:#3A1226}
-  .todo-add-card .tac-subj .chip{padding:6px 10px;font-size:11.5px}
+  .todo-add-card .tac-subj .chip{padding:6px 10px;font-size:11.5px;flex:0 0 auto;white-space:nowrap}
   .todo-add-cancel{display:block;width:100%;margin-top:8px;padding:7px;border-radius:11px;background:transparent;border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted)}
   /* v51: 날짜 헤더 + 얇은 구분선으로 나뉘는 리스트 (참고 화면의 '=' 대신 오른쪽 끝에 과목 라벨) */
   .todo-list{margin-top:8px}
@@ -2726,7 +2732,7 @@
         <input type="text" id="todoNewText" maxlength="120" placeholder="할일을 적어주세요" aria-label="새 할일" autocomplete="off">
         <button class="btn primary small" id="todoAddOk" type="button">추가</button>
       </div>
-      <button class="todo-add-cancel" id="todoAddCancel" type="button">취소</button>
+      <button class="todo-add-cancel" id="todoAddCancel" type="button">닫기</button>
     </div>
     <div id="todoGroups"></div>
   </main>
@@ -2867,7 +2873,7 @@
           <input type="text" id="jobTodoNewText" maxlength="120" placeholder="예: 자소서 초안 쓰기" aria-label="새 취업 할일" autocomplete="off">
           <button class="btn primary small" id="jobTodoAddOk" type="button">추가</button>
         </div>
-        <button class="todo-add-cancel" id="jobTodoAddCancel" type="button">취소</button>
+        <button class="todo-add-cancel" id="jobTodoAddCancel" type="button">닫기</button>
       </div>
       <div id="jobTodoGroups"></div>
     </main>
@@ -8124,7 +8130,8 @@
   function openTodoAdd() {
     todoAddSid = '';
     todoAddOpen = true;
-    if ($('todoAddDate')) $('todoAddDate').value = todayKey();
+    /* v53: 날짜는 오늘부터 미래만 — input[type=date]의 min을 오늘로 묶는다 */
+    if ($('todoAddDate')) { $('todoAddDate').min = todayKey(); $('todoAddDate').value = todayKey(); }
     renderTodoAddSubjects();
     $('todoAddWide').hidden = true;
     $('todoAddCard').hidden = false;
@@ -8140,9 +8147,14 @@
     const text = ($('todoNewText').value || '').trim();
     if (!text) { toast('할일을 적어주세요'); $('todoNewText').focus(); return; }
     const c = cert();
-    /* v52: 카드에서 고른 날짜(기본 오늘)에 적는다 */
+    /* v52: 카드에서 고른 날짜(기본 오늘)에 적는다 — v53: 지난 날짜는 막는다 */
     const picked = $('todoAddDate') ? $('todoAddDate').value : '';
     const k = isKey(picked) ? picked : todayKey();
+    if (k < todayKey()) {
+      toast('할일은 오늘부터 날짜를 고를 수 있어요');
+      if ($('todoAddDate')) { $('todoAddDate').min = todayKey(); $('todoAddDate').value = todayKey(); }
+      return;
+    }
     if (!c.todos[k]) c.todos[k] = [];
     c.todos[k].push({ id: 't' + uid(), text: text.slice(0, 120), done: false, subjectId: todoAddSid || '', cat: '' });
     save(true);
@@ -10064,7 +10076,8 @@
   $('jobTodoAddWide').addEventListener('click', () => {
     jobTodoAddOpen = true;
     jobTodoCompany = '';
-    if ($('jobTodoAddDate')) $('jobTodoAddDate').value = todayKey();
+    /* v53: 날짜는 오늘부터 미래만 */
+    if ($('jobTodoAddDate')) { $('jobTodoAddDate').min = todayKey(); $('jobTodoAddDate').value = todayKey(); }
     renderJobTodos();
     setTimeout(() => { try { $('jobTodoNewText').focus(); } catch (e) {} }, 60);
   });
@@ -10079,6 +10092,12 @@
     if (!text) { toast('할일을 적어주세요'); return; }
     const picked = $('jobTodoAddDate') ? $('jobTodoAddDate').value : '';
     const k = isKey(picked) ? picked : todayKey();
+    /* v53: 지난 날짜는 막는다 */
+    if (k < todayKey()) {
+      toast('할일은 오늘부터 날짜를 고를 수 있어요');
+      if ($('jobTodoAddDate')) { $('jobTodoAddDate').min = todayKey(); $('jobTodoAddDate').value = todayKey(); }
+      return;
+    }
     state.job.todos.push({ id: 'jt' + uid(), text: text.slice(0, 120), done: false, company: jobTodoCompany || '', date: k });
     jobTodoCompany = '';
     jobTodoAddOpen = false;
