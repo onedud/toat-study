@@ -1487,18 +1487,35 @@
   .todo-add-card .tac-lb{font-size:10.5px;font-weight:900;letter-spacing:.06em;color:var(--dim);margin-bottom:6px}
   .todo-add-card .tac-subj{flex-wrap:nowrap;padding:0 0 2px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
   /* v52: ＋ 추가 카드의 날짜 — 기본은 오늘, 눌러서 다른 날도 고른다.
-     v53: iOS 사파리는 input[type=date]에 자기 기준 min-width를 쒀 카드 밖으로 밀어내므로(스크린샷),
-     appearance:none으로 그 보정을 끄고 카드 안쪽 여백 안에 정확히 들어가게 묶는다. */
-  .todo-add-card .tac-date{
-    display:block;width:100%;max-width:100%;min-width:0;min-inline-size:0;box-sizing:border-box;
-    height:44px;min-height:44px;max-height:44px;margin:0 0 10px;padding:0 12px;border-radius:12px;
-    -webkit-appearance:none;appearance:none;overflow:hidden;text-align:left;
-    border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:800;color:#243A33;
-    font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.15
+     v53: iOS 사파리는 input[type=date]에 자기 기준 min-width를 쒀 카드 밖으로 밀어내므로,
+     appearance:none으로 그 보정을 끄고 카드 안쪽 여백 안에 정확히 들어가게 묶는다.
+     v54: 그런데 iOS 사파리 그림자 DOM(::-webkit-date-and-time-value)이 글자를 칸 왼쪽 위로 밀어
+     정렬이 어긋난다(스크린샷). 그래서 겉모습은 wrapper 위에 그린 글자(YYYY. M. D. + 달력 아이콘)로
+     가로·세로 정가운데 보여 주고, 진짜 input은 투명하게 칸 전체를 덮어 탭하면 그대로 날짜 선택이 열린다.
+     (wrapper 테두리는 레이아웃을 먹지 않는 inset box-shadow — input 폭이 칸 폭과 정확히 같도록) */
+  .todo-add-card .tac-date-wrap{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:7px;
+    width:100%;max-width:100%;min-width:0;min-inline-size:0;box-sizing:border-box;
+    height:44px;min-height:44px;max-height:44px;margin:0 0 10px;padding:0 34px;border-radius:12px;
+    background:#fff;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;
+    font-size:13.5px;font-weight:800;color:#243A33;
+    font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1
   }
-  .todo-add-card .tac-date::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
-  .todo-add-card .tac-date::-webkit-calendar-picker-indicator{opacity:.42;margin-left:auto;flex:none}
-  :root[data-mode="job"] .todo-add-card .tac-date{color:#3A1226}
+  .todo-add-card .tac-date-wrap .tac-date-txt{position:relative;z-index:1;white-space:nowrap;line-height:1;pointer-events:none}
+  .todo-add-card .tac-date-wrap .tac-date-ic{
+    width:14px;height:14px;flex:none;color:var(--mint-deep);opacity:.38;pointer-events:none;
+    fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
+  }
+  .todo-add-card .tac-date{
+    position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0;padding:0;
+    border:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;
+    background:transparent;opacity:0;overflow:hidden;
+    font-size:16px;font-family:inherit;color:transparent;line-height:0;-webkit-text-fill-color:transparent
+  }
+  .todo-add-card .tac-date::-webkit-date-and-time-value{text-align:center;margin:0;min-height:0}
+  .todo-add-card .tac-date::-webkit-calendar-picker-indicator{display:none}
+  :root[data-mode="job"] .todo-add-card .tac-date-wrap{color:#3A1226}
+  :root[data-mode="job"] .todo-add-card .tac-date-wrap .tac-date-ic{color:#C93C74;opacity:.42}
   .todo-add-card .tac-subj .chip{padding:6px 10px;font-size:11.5px;flex:0 0 auto;white-space:nowrap}
   .todo-add-cancel{display:block;width:100%;margin-top:8px;padding:7px;border-radius:11px;background:transparent;border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted)}
   /* v51: 날짜 헤더 + 얇은 구분선으로 나뉘는 리스트 (참고 화면의 '=' 대신 오른쪽 끝에 과목 라벨) */
@@ -1537,8 +1554,10 @@
   .todo-add-row input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:700;background:#fff}
   /* v53: 할일 삭제 이중 확인 — 목록의 × 를 누르면 바로 지우지 않고 화면 가운데의 작은 팝업을 띄운다 */
   .sheet.confirm{align-items:center;padding:0 22px}
+  /* v54: 화면 가운데 뜨는 팝업이므로 위·아래 여백을 똑같이 22px로 맞춘다
+     (전에는 아래만 env(safe-area-inset-bottom) 34px가 더 붙어 아래가 훨씬 넓었다) */
   .sheet.confirm .sheet-card{
-    width:min(100%,324px);max-width:324px;border-radius:24px;padding:22px 20px calc(18px + env(safe-area-inset-bottom));
+    width:min(100%,324px);max-width:324px;border-radius:24px;padding:22px 20px;
     text-align:center;animation:cfPop .2s cubic-bezier(.22,1,.36,1)
   }
   @keyframes cfPop{from{transform:scale(.94);opacity:.5}to{transform:none;opacity:1}}
@@ -2725,7 +2744,11 @@
     </div>
     <div class="todo-add-card" id="todoAddCard" hidden>
       <div class="tac-lb">날짜</div>
-      <input type="date" class="tac-date" id="todoAddDate" aria-label="할일 날짜" autocomplete="off">
+      <div class="tac-date-wrap">
+        <span class="tac-date-txt" id="todoAddDateTxt" aria-hidden="true"></span>
+        <svg class="tac-date-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.4" y="5.2" width="17.2" height="15.2" rx="3.2"/><path d="M8 3.2v3.6M16 3.2v3.6M3.8 9.9h16.4"/></svg>
+        <input type="date" class="tac-date" id="todoAddDate" aria-label="할일 날짜" autocomplete="off">
+      </div>
       <div class="tac-lb">과목</div>
       <div class="chips tac-subj" id="todoAddSubj" role="group" aria-label="할일 과목 선택"></div>
       <div class="todo-add-row">
@@ -2866,7 +2889,11 @@
       </div>
       <div class="todo-add-card" id="jobTodoAddCard" hidden>
         <div class="tac-lb">날짜</div>
-        <input type="date" class="tac-date" id="jobTodoAddDate" aria-label="취업 할일 날짜" autocomplete="off">
+        <div class="tac-date-wrap">
+          <span class="tac-date-txt" id="jobTodoAddDateTxt" aria-hidden="true"></span>
+          <svg class="tac-date-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.4" y="5.2" width="17.2" height="15.2" rx="3.2"/><path d="M8 3.2v3.6M16 3.2v3.6M3.8 9.9h16.4"/></svg>
+          <input type="date" class="tac-date" id="jobTodoAddDate" aria-label="취업 할일 날짜" autocomplete="off">
+        </div>
         <div class="tac-lb">회사 (선택)</div>
         <div class="chips tac-subj" id="jobTodoCompanies" role="group" aria-label="회사 선택"></div>
         <div class="todo-add-row">
@@ -8119,6 +8146,23 @@
     return cert().subjects.some((s) => s.id === t.subjectId) ? t.subjectId : '';
   }
 
+  /* v54: 날짜 칸 겉글자 — input[type=date]의 값(YYYY-MM-DD)을 iOS 화면과 같은 `YYYY. M. D.`로 그린다 */
+  function tacDateLabel(v) {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(v || ''));
+    return m ? (+m[1]) + '. ' + (+m[2]) + '. ' + (+m[3]) + '.' : '';
+  }
+  function syncTacDate(id) {
+    const i = $(id), t = $(id + 'Txt');
+    if (t) t.textContent = tacDateLabel(i ? i.value : '');
+  }
+  ['todoAddDate', 'jobTodoAddDate'].forEach((id) => {
+    const i = $(id);
+    if (!i) return;
+    const run = () => syncTacDate(id);
+    i.addEventListener('change', run);
+    i.addEventListener('input', run);
+  });
+
   function renderTodoAddSubjects() {
     const c = cert();
     const items = [{ id: '', name: '일반', icon: '📌' }].concat(c.subjects.map((s, i) => ({ id: s.id, name: s.name || '(이름 없음)', icon: subjectIconOf(s, i) })));
@@ -8132,6 +8176,7 @@
     todoAddOpen = true;
     /* v53: 날짜는 오늘부터 미래만 — input[type=date]의 min을 오늘로 묶는다 */
     if ($('todoAddDate')) { $('todoAddDate').min = todayKey(); $('todoAddDate').value = todayKey(); }
+    syncTacDate('todoAddDate');
     renderTodoAddSubjects();
     $('todoAddWide').hidden = true;
     $('todoAddCard').hidden = false;
@@ -8153,6 +8198,7 @@
     if (k < todayKey()) {
       toast('할일은 오늘부터 날짜를 고를 수 있어요');
       if ($('todoAddDate')) { $('todoAddDate').min = todayKey(); $('todoAddDate').value = todayKey(); }
+      syncTacDate('todoAddDate');
       return;
     }
     if (!c.todos[k]) c.todos[k] = [];
@@ -10078,6 +10124,7 @@
     jobTodoCompany = '';
     /* v53: 날짜는 오늘부터 미래만 */
     if ($('jobTodoAddDate')) { $('jobTodoAddDate').min = todayKey(); $('jobTodoAddDate').value = todayKey(); }
+    syncTacDate('jobTodoAddDate');
     renderJobTodos();
     setTimeout(() => { try { $('jobTodoNewText').focus(); } catch (e) {} }, 60);
   });
@@ -10096,6 +10143,7 @@
     if (k < todayKey()) {
       toast('할일은 오늘부터 날짜를 고를 수 있어요');
       if ($('jobTodoAddDate')) { $('jobTodoAddDate').min = todayKey(); $('jobTodoAddDate').value = todayKey(); }
+      syncTacDate('jobTodoAddDate');
       return;
     }
     state.job.todos.push({ id: 'jt' + uid(), text: text.slice(0, 120), done: false, company: jobTodoCompany || '', date: k });
