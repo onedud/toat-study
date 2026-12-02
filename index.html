@@ -1538,8 +1538,9 @@
   @keyframes cfPop{from{transform:scale(.94);opacity:.5}to{transform:none;opacity:1}}
   .sheet.confirm .cf-ico{
     width:46px;height:46px;margin:0 auto 11px;border-radius:16px;display:grid;place-items:center;
-    background:var(--red-soft);border:1px solid #F8DFDE;font-size:21px;line-height:1
+    background:var(--red-soft);border:1px solid #F8DFDE;color:var(--red);font-size:21px;line-height:1
   }
+  .sheet.confirm .cf-ico svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .sheet.confirm h2{font-size:16.5px;font-weight:900;letter-spacing:-.025em;color:#12241F}
   .sheet.confirm .cf-item{
     margin-top:11px;padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:var(--card-soft);
@@ -1551,7 +1552,7 @@
   .sheet.confirm .cf-actions .btn{flex:1;height:44px;padding:0;justify-content:center;text-align:center;font-size:13.5px;font-weight:900;border-radius:13px}
   .sheet.confirm .cf-actions #delOk{background:var(--red-soft);border-color:#F8D3D2;color:var(--red)}
   /* 잡모드(핑크 테마)에선 같은 팝업도 핑크로 */
-  :root[data-mode="job"] .sheet.confirm .cf-ico{background:#FFEFF6;border-color:#F9DCE9}
+  :root[data-mode="job"] .sheet.confirm .cf-ico{background:#FFEFF6;border-color:#F9DCE9;color:#C93C74}
   :root[data-mode="job"] .sheet.confirm h2{color:#3A1226}
   :root[data-mode="job"] .sheet.confirm .cf-item{border-color:#F6DCE8;background:#FFF8FB;color:#3A1226}
   :root[data-mode="job"] .sheet.confirm .cf-actions #delOk{background:#FCE7F0;border-color:#F6C7DB;color:#B23062}
@@ -3015,7 +3016,7 @@
 <div class="sheet confirm" id="delConfirm" role="dialog" aria-modal="true" aria-labelledby="delConfirmTitle">
   <div class="veil" data-close="delConfirm"></div>
   <div class="sheet-card">
-    <div class="cf-ico" aria-hidden="true">🗑️</div>
+    <div class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7h16M9.2 7V4.8h5.6V7M6.6 7l.8 12.3h9.2L17.4 7M10 10.6v6M14 10.6v6"/></svg></div>
     <h2 id="delConfirmTitle">할일을 삭제할까요?</h2>
     <p class="cf-item" id="delConfirmItem"></p>
     <p class="cf-hint">지운 할일은 되돌릴 수 없어요</p>
