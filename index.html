@@ -1374,6 +1374,17 @@
   .photo-preview .ph-empty .em{font-size:26px;display:block;margin-bottom:6px}
   .photo-actions{display:flex;gap:7px;margin-top:9px}
   .photo-actions .btn{flex:1;font-size:12.5px;padding:9px}
+  /* 🔍 사진 돋보기 — 사진 영역 오른쪽 아래 모서리의 반투명 원형 버튼 */
+  .photo-zoom{
+    position:absolute;right:10px;bottom:10px;width:36px;height:36px;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;border-radius:50%;
+    border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.84);color:var(--mint-deep);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 3px 12px rgba(8,40,32,.18);transition:transform .12s,background .15s
+  }
+  .photo-zoom[hidden]{display:none}
+  .photo-zoom svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .photo-zoom:active{transform:scale(.93);background:rgba(255,255,255,.96)}
   .photo-hint.ro,.hint.ro{color:var(--mint-deep);font-weight:800}
   #photoHint.ro{text-align:center}
   #photoDiary.readonly{background:transparent!important;color:#5C7469}
@@ -1417,6 +1428,34 @@
   .lightbox.open{display:flex}
   .lightbox img:not(.noto-em){max-width:100%;max-height:88vh;border-radius:14px;object-fit:contain}
   .lightbox .lb-x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:19px;display:grid;place-items:center}
+  /* 🔍 토디너리 사진 돋보기 — 전체화면 확대 뷰어 */
+  .zoom-viewer{position:fixed;inset:0;z-index:220;background:rgba(9,22,19,.978);display:flex;flex-direction:column;opacity:0;transition:opacity .16s ease}
+  .zoom-viewer[hidden]{display:none}
+  .zoom-viewer.open{opacity:1}
+  .zm-head{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 24px;pointer-events:none;
+    background:linear-gradient(rgba(5,15,12,.78),rgba(5,15,12,0))}
+  .zm-title{font-size:12.5px;font-weight:800;color:rgba(240,252,246,.82);letter-spacing:-.01em;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .zm-close{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);
+    background:rgba(14,26,22,.52);color:#FFFFFF;display:grid;place-items:center;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .15s}
+  .zm-close:active{background:rgba(14,26,22,.72)}
+  .zm-close svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .zm-stage{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y}
+  .zm-stage::-webkit-scrollbar{width:0;height:0}
+  .zm-pad{min-height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+    padding:calc(64px + env(safe-area-inset-top)) 6px calc(84px + env(safe-area-inset-bottom))}
+  .zm-pad img{display:block;margin:auto;max-width:none;height:auto;border-radius:8px;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#fff}
+  .zm-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;
+    display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;
+    background:rgba(14,26,22,.58);border:1px solid rgba(255,255,255,.2);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 26px rgba(0,0,0,.38)}
+  .zm-bar button{min-width:44px;height:38px;padding:0 13px;border:0;border-radius:999px;background:none;color:#FFFFFF;
+    font-size:14.5px;font-weight:800;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
+  .zm-bar button:active{background:rgba(255,255,255,.18)}
+  .zm-bar button svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+  .zm-bar .zm-fit{min-width:58px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;font-size:13.5px}
 
   /* ---------- 주간 스트립 ---------- */
   .wkstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:8px 4px 6px}
@@ -3646,6 +3685,7 @@
     <div class="photo-preview" id="photoPreview">
       <div class="ph-empty" id="photoEmpty"><span class="em">📷</span>사진을 찍거나 앨범에서 골라주세요</div>
       <img id="photoImg" alt="인증 사진 미리보기" hidden>
+      <button class="photo-zoom" id="photoZoom" type="button" aria-label="사진 크게 보기" title="사진 크게 보기" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.6" cy="10.6" r="6.1"/><path d="M15.1 15.1L20.3 20.3M10.6 8.1v5M8.1 10.6h5"/></svg></button>
     </div>
     <div class="photo-actions" id="photoActions">
       <button class="btn ghost small" id="photoPick">사진 고르기</button>
@@ -3653,7 +3693,7 @@
     <div class="diary-wrap" id="photoDiaryWrap">
       <textarea class="diary" id="photoDiary" rows="6" maxlength="3000" placeholder="오늘 어떤 하루였나요? 잘한 것, 아쉬운 것, 내일의 다짐…"></textarea>
     </div>
-    <p class="hint" id="photoHint" style="margin-top:8px">공부 인증 사진은 최대 480px로 작게 압축돼요 · 일기만 남겨도 돼요</p>
+    <p class="hint" id="photoHint" style="margin-top:8px">공부 인증 사진은 최대 1280px로 고화질 저장돼요 · 일기만 남겨도 돼요</p>
     <div class="sheet-actions">
       <button class="btn primary" id="photoSave">저장</button>
     </div>
@@ -3689,6 +3729,22 @@
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
   <button class="lb-x" id="lightboxClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg></button>
   <img id="lightboxImg" alt="사진">
+</div>
+
+<!-- ================= 🔍 토디너리 사진 돋보기 (전체화면 확대) ================= -->
+<div class="zoom-viewer" id="photoZoomer" role="dialog" aria-modal="true" aria-label="사진 확대 보기" hidden>
+  <div class="zm-head">
+    <span class="zm-title" id="photoZoomTitle">토디너리</span>
+    <button class="zm-close" id="photoZoomClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg></button>
+  </div>
+  <div class="zm-stage" id="photoZoomStage">
+    <div class="zm-pad"><img id="photoZoomImg" alt="확대한 사진" draggable="false"></div>
+  </div>
+  <div class="zm-bar" role="group" aria-label="사진 확대 조절">
+    <button id="photoZoomOut" type="button" aria-label="축소"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 12h13"/></svg></button>
+    <button class="zm-fit" id="photoZoomFit" type="button" aria-label="원래 크기">1×</button>
+    <button id="photoZoomIn" type="button" aria-label="확대"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
+  </div>
 </div>
 
 <!-- ================= ☁️ 로그인 · 클라우드 동기화 ================= -->
@@ -7669,6 +7725,8 @@
     $('photoImg').hidden = !src;
     $('photoEmpty').hidden = !!src;
     if (src) $('photoImg').src = src; else $('photoImg').removeAttribute('src');
+    /* 🔍 돋보기 — 사진이 있을 때만 사진 영역 오른쪽 아래에 보인다 */
+    $('photoZoom').hidden = !src;
     /* 헤더 픽토그램 ✏️ 🗑️ ✕ — 기록이 있으면 지난 날도 ✏️ 로 고치고 🗑️ 로 지운다
        (수정 중에는 ✏️ 자리를 비워 🗑️ ✕ 위치가 움직이지 않게 한다) */
     const showPencil = hasRec && !canWrite;
@@ -7681,7 +7739,7 @@
     $('photoDiary').classList.toggle('readonly', !editing);
     $('photoPick').textContent = src ? '사진 교체' : '사진 고르기';
     $('photoHint').textContent = editing
-      ? '공부 인증 사진은 최대 480px로 작게 압축돼요 · 일기만 남겨도 돼요'
+      ? '공부 인증 사진은 최대 1280px로 고화질 저장돼요 · 일기만 남겨도 돼요'
       : (hasRec ? TODY_DIARY_EDIT_HINT : TODY_DIARY_LOCK);
     $('photoHint').classList.toggle('ro', !editing);
     $('photoEmpty').innerHTML = src ? '' : (editing
@@ -7690,10 +7748,10 @@
   }
 
   /* 사진 압축 — 쓰임새마다 해상도·품질을 다르게
-     · 공부 인증(달력) 사진: 480px · 0.55 (작게, ~20-30KB)
+     · 공부 인증(달력) 사진: 1280px · 0.7 (돋보기로 확대해 글씨를 읽을 수 있게, ~60-90KB · 200KB 상한)
      · 부스터 카드 사진: 1000px · 0.75 (문제를 읽을 수 있게) */
   const PHOTO_OPTS = {
-    checkin: { maxW: 480, maxH: 672, quality: 0.55, minW: 240, minH: 180, budget: 120000 },
+    checkin: { maxW: 1280, maxH: 1792, quality: 0.7, minW: 240, minH: 180, budget: 200000 },
     note: { maxW: 1000, maxH: 1400, quality: 0.75, minW: 240, minH: 180, budget: 400000 }
   };
   function compressImage(file, opts) {
@@ -8738,6 +8796,7 @@
       $('photoImg').src = out.data;
       $('photoImg').hidden = false;
       $('photoEmpty').hidden = true;
+      $('photoZoom').hidden = false;
       $('photoHint').textContent = kb(out.origBytes) + ' → ' + kb(out.bytes) + '로 압축했어요 · ' + out.w + '×' + out.h + 'px';
       $('photoPick').textContent = '다른 사진 고르기';
     } catch (err) {
@@ -8772,6 +8831,7 @@
     $('photoImg').hidden = true;
     $('photoImg').removeAttribute('src');
     $('photoEmpty').hidden = false;
+    $('photoZoom').hidden = true;
     $('photoDelete').hidden = true;
     $('photoPick').textContent = '사진 고르기';
     closeSheet('photoSheet');
@@ -8779,6 +8839,137 @@
     renderCards();
     toast(prettyDate(photoDate) + '의 사진·일기를 지웠어요');
   });
+
+  /* =========================================================
+     🔍 토디너리 사진 돋보기 — 전체화면 확대 뷰어
+     ---------------------------------------------------------
+     사진 영역 오른쪽 아래 돋보기 버튼을 누르면 어두운 전체화면에 사진을 띄우고,
+     ±·1× 버튼 · 더블탭 · 두 손가락 벌리기로 4×까지 확대하며 스크롤로 위아래를 본다.
+     (1× = 화면 안에 사진 전체가 들어오는 크기)
+     ========================================================= */
+  const ZOOM_STEPS = [1, 1.5, 2, 2.5, 3, 4];
+  const ZOOM_MAX = 4;
+  let zoomLevel = 1;
+  let zoomTapAt = 0, zoomTapX = 0, zoomTapY = 0, zoomTapGuard = 0;
+  let zoomPinch = null;
+
+  const zoomEl = () => $('photoZoomer');
+  const zoomStage = () => $('photoZoomStage');
+  const zoomPhoto = () => $('photoZoomImg');
+  const zoomIsOpen = () => !!zoomEl() && !zoomEl().hidden && zoomEl().classList.contains('open');
+
+  function zoomLabel() {
+    const z = Math.round(zoomLevel * 10) / 10;
+    return (z % 1 === 0 ? String(z) : z.toFixed(1)) + '×';
+  }
+  /* 1× 기준 배율 — 사진 전체가 화면 안에 들어오는 크기 */
+  function zoomFit() {
+    const st = zoomStage(), img = zoomPhoto();
+    const iw = img.naturalWidth || img.width || 1;
+    const ih = img.naturalHeight || img.height || 1;
+    const availW = Math.max(80, st.clientWidth - 12);
+    const availH = Math.max(80, st.clientHeight - (64 + 84));
+    return Math.min(availW / iw, availH / ih);
+  }
+  function zoomApply(z, anchor) {
+    const img = zoomPhoto(), st = zoomStage();
+    const iw = img.naturalWidth || 0, ih = img.naturalHeight || 0;
+    if (!iw || !ih) return;
+    zoomLevel = Math.max(1, Math.min(ZOOM_MAX, z));
+    const before = img.getBoundingClientRect();
+    const stRect = st.getBoundingClientRect();
+    /* 확대 기준점: 탭/손가락 지점이던 사진 좌표가 그 자리에 남도록 스크롤을 맞춘다 */
+    const ax = anchor ? (anchor.x - before.left) / (before.width || 1) : 0.5;
+    const ay = anchor ? (anchor.y - before.top) / (before.height || 1) : 0.5;
+    const tx = anchor ? anchor.x - stRect.left : st.clientWidth / 2;
+    const ty = anchor ? anchor.y - stRect.top : st.clientHeight / 2;
+    img.style.width = Math.round(iw * zoomFit() * zoomLevel) + 'px';
+    if (zoomLevel === 1) {
+      st.scrollLeft = 0; st.scrollTop = 0;
+    } else {
+      const after = img.getBoundingClientRect();
+      st.scrollLeft += (after.left + after.width * ax) - (stRect.left + tx);
+      st.scrollTop += (after.top + after.height * ay) - (stRect.top + ty);
+    }
+    $('photoZoomFit').textContent = zoomLabel();
+    $('photoZoomFit').setAttribute('aria-label', '원래 크기로 (지금 ' + zoomLabel() + ')');
+  }
+  function zoomStep(dir) {
+    const cur = zoomLevel;
+    const target = dir > 0
+      ? (ZOOM_STEPS.find((v) => v > cur + 0.001) || ZOOM_MAX)
+      : (ZOOM_STEPS.slice().reverse().find((v) => v < cur - 0.001) || 1);
+    zoomApply(target);
+  }
+  function openPhotoZoom() {
+    const img = $('photoImg');
+    const src = img.getAttribute('src');
+    if (!src || img.hidden) return;
+    $('photoZoomTitle').textContent = $('photoSub').textContent || '토디너리';
+    $('photoZoomImg').src = src;
+    zoomLevel = 1;
+    zoomEl().hidden = false;
+    requestAnimationFrame(() => zoomEl().classList.add('open'));
+    document.body.style.overflow = 'hidden';
+    zoomStage().scrollLeft = 0;
+    zoomStage().scrollTop = 0;
+    if ($('photoZoomImg').complete && $('photoZoomImg').naturalWidth) zoomApply(1);
+    try { $('photoZoomClose').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closePhotoZoom() {
+    const el = zoomEl();
+    if (!el || el.hidden) return;
+    el.classList.remove('open');
+    el.hidden = true;
+    zoomLevel = 1;
+    zoomPinch = null;
+    $('photoZoomImg').removeAttribute('src');
+    if (!document.querySelector('.sheet.open')) document.body.style.overflow = '';
+    try { $('photoZoom').focus({ preventScroll: true }); } catch (e) {}
+  }
+  $('photoZoomImg').addEventListener('load', () => { if (zoomIsOpen()) zoomApply(zoomLevel); });
+  $('photoZoom').addEventListener('click', openPhotoZoom);
+  $('photoZoomClose').addEventListener('click', closePhotoZoom);
+  $('photoZoomIn').addEventListener('click', () => zoomStep(1));
+  $('photoZoomOut').addEventListener('click', () => zoomStep(-1));
+  $('photoZoomFit').addEventListener('click', () => zoomApply(1));
+  /* 배경(사진 바깥) 탭 → 닫기. 확대 중에는 닫지 않는다 */
+  zoomStage().addEventListener('click', (e) => {
+    if (e.target === zoomPhoto()) return;
+    if (Date.now() - zoomTapGuard < 350) return;
+    if (zoomLevel > 1.01) return;
+    closePhotoZoom();
+  });
+  /* 더블탭: 1× ↔ 2.5× (누른 지점 중심) */
+  zoomStage().addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === 'touch' && zoomPinch) return;
+    const now = Date.now();
+    if (now - zoomTapAt < 320 && Math.abs(e.clientX - zoomTapX) < 28 && Math.abs(e.clientY - zoomTapY) < 28) {
+      zoomTapAt = 0;
+      zoomTapGuard = now;
+      zoomApply(zoomLevel > 1.01 ? 1 : 2.5, { x: e.clientX, y: e.clientY });
+    } else {
+      zoomTapAt = now; zoomTapX = e.clientX; zoomTapY = e.clientY;
+    }
+  });
+  /* 두 손가락 벌리기 · 오므리기 — 스크롤 대신 배율을 바꾼다 */
+  const zoomDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const zoomMid = (t) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+  zoomStage().addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      zoomPinch = { d: zoomDist(e.touches) || 1, z: zoomLevel };
+      zoomTapAt = 0;
+    }
+  }, { passive: true });
+  zoomStage().addEventListener('touchmove', (e) => {
+    if (!zoomPinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    zoomApply(zoomPinch.z * (zoomDist(e.touches) / zoomPinch.d), zoomMid(e.touches));
+  }, { passive: false });
+  zoomStage().addEventListener('touchend', (e) => { if (e.touches.length < 2) zoomPinch = null; }, { passive: true });
+  zoomStage().addEventListener('touchcancel', () => { zoomPinch = null; }, { passive: true });
+  window.addEventListener('resize', () => { if (zoomIsOpen()) zoomApply(zoomLevel); });
 
   /* =========================================================
      타임테이블
@@ -11549,6 +11740,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (zoomIsOpen()) { closePhotoZoom(); return; }
     if ($('lightbox').classList.contains('open')) { closeLightbox(); return; }
     if ($('delConfirm') && $('delConfirm').classList.contains('open')) { closeDelConfirm(); return; }
     if ($('shelfModal') && $('shelfModal').classList.contains('open')) { closeAwardView(); return; }
