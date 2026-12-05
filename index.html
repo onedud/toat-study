@@ -6056,14 +6056,16 @@
       const hasImg = !!(entry && entry.img);
       const hasDiary = !!(entry && String(entry.diary || entry.memo || '').trim());
       const isToday = k === tk;
-      /* 오늘·어제는 새로 쓸 수 있고, 남긴 기록이 있는 날은 지난 날짜여도 열어서 고칠 수 있다 */
+      /* 오늘·어제·이틀 전과 공부한 날은 새로 쓸 수 있고, 남긴 기록이 있는 날은 지난 날짜여도 열어서 고칠 수 있다 */
       const canWrite = todyDiaryWritable(k);
+      const when = todyDiaryWhen(k);
       const noEntry = !canWrite && !hasImg && !hasDiary;
       const cls = 'cal-cell' + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + (isToday ? ' today' : '') +
         (hasImg ? ' has-photo' : ' empty-photo') + (hasDiary ? ' has-diary' : '') +
         (noEntry ? ' no-entry' : ' cal-live');
       const label = prettyDate(k) + (hasImg ? ' 사진' : '') + (hasDiary ? ' 일기' : '') +
-        (noEntry ? ' — 남긴 기록 없음' : (hasImg || hasDiary ? ' — 열어서 보기·수정' : ' — 열어서 쓰기'));
+        (noEntry ? ' — 남긴 기록 없음' : (hasImg || hasDiary ? ' — 열어서 보기·수정'
+          : ' — ' + (when && when !== '오늘' ? when + ' · ' : '') + '열어서 쓰기'));
       cells.push('<button class="' + cls + '" data-date="' + k + '"' + (noEntry ? ' aria-disabled="true"' : '') +
         ' aria-label="' + esc(label) + '" role="gridcell">' +
         (hasImg ? '<img src="' + entry.img + '" alt="" loading="lazy">' : '') +
@@ -6650,10 +6652,10 @@
   function feedRowHTML(it) {
     const d = fromKey(it.k);
     const isToday = it.k === todayKey();
-    const canWrite = todyDiaryWritable(it.k);
+    const when = todyDiaryWhen(it.k);
     const cls = 'arc-row' + (it.img && it.text ? ' photo-text' : it.img ? ' photo-only' : ' text-only');
     const label = prettyDate(it.k) + (it.img ? ' 사진' : '') + (it.text ? ' 일기' : '') +
-      (isToday ? ' — 오늘 · 열어서 수정' : (canWrite ? ' — 어제 · 열어서 수정' : ' — 열어서 보기·수정'));
+      (when ? ' — ' + when + ' · 열어서 수정' : ' — 열어서 보기·수정');
     return '<button class="' + cls + '" type="button" role="listitem" data-date="' + it.k + '" aria-label="' + esc(label) + '">' +
       '<span class="arc-row-date">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 <i>(' + WEEKDAY[d.getDay()] + ')</i>' +
         (isToday ? '<span class="arc-now">오늘</span>' : '') + '</span>' +
@@ -6723,7 +6725,7 @@
     const cell = e.target.closest('[data-date]');
     if (!cell) return;
     const k = cell.dataset.date;
-    /* 오늘·어제는 바로 열고, 그보다 지난 날은 남긴 기록(사진/일기)이 있을 때만 열린다 */
+    /* 오늘·어제·이틀 전과 공부한 날은 바로 열고, 그 밖의 지난 날은 남긴 기록(사진/일기)이 있을 때만 열린다 */
     if (!todyDiaryWritable(k)) {
       const p = photoStore()[k];
       const hasImg = !!(p && p.img);
@@ -7683,10 +7685,21 @@
   /* =========================================================
      토디너리 시트 (인증 사진 + 일기)
      ========================================================= */
-  const TODY_DIARY_LOCK = '토디너리는 오늘과 전날까지만 작성할 수 있어요';
+  const TODY_DIARY_LOCK = '토디너리는 최근 이틀 전까지 또는 공부 기록이 있는 날만 작성할 수 있어요';
   const TODY_DIARY_EDIT_HINT = '잘못 적은 건 ✏️ 로 고칠 수 있어요';
-  /* 새 기록은 오늘·어제에만 쓸 수 있다 */
-  const todyDiaryWritable = (k) => k === todayKey() || k === addDays(todayKey(), -1);
+  /* 그 날 공부 기록(타임테이블 칸·타이머로 남은 분)이 있는지 — 자격증이 여럿이어도 하나라도 있으면 공부한 날 */
+  const dayHasStudy = (k) => state.certs.some((c) => certMinutes(c, k) > 0);
+  /* 새 기록은 오늘·어제·이틀 전, 그리고 공부 기록이 남아 있는 지난 날에 쓸 수 있다 (v57) */
+  const todyDiaryWritable = (k) => k === todayKey() || k === addDays(todayKey(), -1) || k === addDays(todayKey(), -2) ||
+    (isKey(k) && k <= todayKey() && dayHasStudy(k));
+  /* 그 날이 오늘·어제·2일 전·공부한 날 중 무엇인지 — 시트 부제목과 칸 설명에 쓴다 */
+  const todyDiaryWhen = (k) => {
+    const d = diffDays(k, todayKey());
+    if (d === 0) return '오늘';
+    if (d === 1) return '어제';
+    if (d === 2) return '2일 전';
+    return dayHasStudy(k) ? '공부한 날' : '';
+  };
   /* 그 날 남긴 기록(사진·일기)이 있는지 */
   const photoHasRecord = (k) => calRecorded(photoStore()[k]);
   /* 이미 남긴 기록은 지난 날짜여도 고칠 수 있다 */
@@ -7700,7 +7713,7 @@
     photoDate = dateKey;
     photoPending = null;
     photoChanged = false;
-    /* 오늘·어제는 바로 쓰는 상태로, 지난 기록은 보기 상태로 열고 ✏️ 로 고친다 */
+    /* 오늘·어제·이틀 전과 공부한 날은 바로 쓰는 상태로, 그보다 오래된 기록은 보기 상태로 열고 ✏️ 로 고친다 */
     photoEditMode = todyDiaryWritable(dateKey);
     renderPhotoSheet();
     openSheet('photoSheet');
@@ -7712,13 +7725,12 @@
     const hasImg = !!(p && p.img);
     const hasDiary = !!(p && String(p.diary || p.memo || '').trim());
     const hasRec = hasImg || hasDiary;
-    const isToday = k === todayKey();
-    const isYesterday = todyDiaryWritable(k) && !isToday;
+    const when = todyDiaryWhen(k);
     const canWrite = todyDiaryWritable(k);
     const editing = canWrite || (photoEditMode && hasRec);
     const src = photoPending ? photoPending.data : (hasImg ? p.img : '');
     $('photoTitle').textContent = '토디너리';
-    $('photoSub').textContent = prettyDate(k) + (isToday ? ' · 오늘' : (isYesterday ? ' · 어제' : (hasRec ? ' · 지난 기록' : '')));
+    $('photoSub').textContent = prettyDate(k) + (when ? ' · ' + when : (hasRec ? ' · 지난 기록' : ''));
     /* 쓰는 중에는 빈 칸도 보여 주고, 보기 중에는 남긴 것만 보여 준다 */
     $('photoPreview').hidden = !(editing || hasImg);
     $('photoActions').hidden = !editing;
